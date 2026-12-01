@@ -66,6 +66,12 @@ iibount:BountyReward a rdfs:Class ;
     skos:definition "An amount of one digital asset — HBAR or a Hedera token, such as a reputation token — paid for completing a bounty task." ;
     rdfs:subClassOf owl:Thing .
 
+iibount:CorpusDeliverable a rdfs:Class ;
+    rdfs:label "CorpusDeliverable" ;
+    skos:definition "A deliverable that delivers an information corpus (iibount:requiredDeliverableCorpus): the root node of the submission, naming its task (iibount:isDeliverableFor) and carrying, under dcterms:hasPart, the rdf:Statement nodes that answer the corpus's questions about the bounty's workflow subject — each with the subject as its rdf:subject, a member property as its rdf:predicate, the answer as its rdf:object and, for a review corpus, the reviewer's iiplat:motivation. II asserts the submission record (iibount:submissionRecord) on this node once the contract holds the submission; a corpus's query and a review step's completion test reach a statement's registration time through it. A later delivery may carry any subset of the corpus's statements; the latest registered statement per predicate is the current one." ;
+    rdfs:subClassOf owl:Thing ;
+    skos:editorialNote "Added 2026-11-30 with iibount:requiredDeliverableCorpus (BE TS-0001 \"Submissions by reference\")." .
+
 iibount:ActionRequest a rdfs:Class ;
     rdfs:label "ActionRequest" ;
     skos:definition "A request, by the holder of a bounty task's expert seat to the bounty's creator, for a clarification or a correction concerning the task, made during the bounty's mission phase." ;
@@ -198,6 +204,13 @@ iibount:requiredDeliverableType a rdf:Property ;
     schema:domainIncludes iibount:BountyTask ;
     schema:rangeIncludes rdfs:Class .
 
+iibount:requiredDeliverableCorpus a rdf:Property ;
+    rdfs:label "requiredDeliverableCorpus" ;
+    skos:definition "The information corpus (iiplat:InformationCorpus) a task's seat holder must deliver: the statements answering the corpus's questions about the bounty's workflow subject, published onto the run's branch as one iibount:CorpusDeliverable carrying them (dcterms:hasPart), with the subject as their rdf:subject. The alternative to iibount:requiredDeliverableType for a task whose deliverable is a body of statements — a review — rather than one node of a class; a task names one or the other." ;
+    schema:domainIncludes iibount:BountyTask ;
+    schema:rangeIncludes iiplat:InformationCorpus ;
+    skos:editorialNote "Added 2026-11-30 for review tasks under the information-corpus model: the review step's completion test (the corpus's -approved query) reads the statements, not a deliverable document." .
+
 iibount:hasReward a rdf:Property ;
     rdfs:label "hasReward" ;
     skos:definition "Relates a task to one of the rewards paid for completing it." ;
@@ -240,6 +253,13 @@ iibount:seatType a rdf:Property ;
     schema:domainIncludes iibount:BountySeat ;
     schema:rangeIncludes skos:Concept ;
     skos:editorialNote "Values are concepts of the config scheme <https://independentimpact.org/ns/config/bounty-seat-types> (ns/config/bounty-seat-types.ttl)." .
+
+iibount:seatExclusion a rdf:Property ;
+    rdfs:label "seatExclusion" ;
+    skos:definition "A rule excluding a class of agent from claiming the seat, whatever their reputation: a concept of the config scheme <https://independentimpact.org/ns/config/bounty-seat-exclusions>. A review seat excludes the workflow subject's author, so that the primary agent of a workflow cannot review their own work (Prototype: the one mechanism by which a standard keeps owner and reviewer apart)." ;
+    schema:domainIncludes iibount:BountySeat ;
+    schema:rangeIncludes skos:Concept ;
+    skos:editorialNote "Values are concepts of the config scheme <https://independentimpact.org/ns/config/bounty-seat-exclusions> (ns/config/bounty-seat-exclusions.ttl). Enforced when a seat is claimed (BE TS-0001). Added 2026-11-30." .
 
 iibount:mirrorsExpertSeat a rdf:Property ;
     rdfs:label "mirrorsExpertSeat" ;

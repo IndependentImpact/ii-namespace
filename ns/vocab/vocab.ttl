@@ -8,6 +8,7 @@
 @prefix vann:    <http://purl.org/vocab/vann/> .
 @prefix vcdm:    <https://www.w3.org/ns/credentials/v2/> .
 @prefix aiao:    <https://w3id.org/aiao/> .
+@prefix claimont: <https://w3id.org/claimont/> .
 @prefix impact:  <https://w3id.org/impactont/> .
 @prefix data:    <https://jellyfiiish.xyz/ns/> .
 @prefix hgo:     <https://hashgraphontology.xyz/core/> .
@@ -172,8 +173,8 @@ iiplat:applicabilityTest a rdf:Property ;
 
 iiplat:subjectClass a rdf:Property ;
     rdfs:label "subjectClass" ;
-    skos:definition "The class of entity a workflow is run for, such as aiao:Activity or aiao:Agent. A workflow is offered to a subject only if the subject is an instance of this class and passes the workflow's applicability tests (iiplat:applicabilityTest), if it names any." ;
-    schema:domainIncludes iiplat:Workflow ;
+    skos:definition "The class of entity a workflow is run for, or an information corpus is compiled for, such as aiao:Activity or aiao:Agent. A workflow is offered to a subject only if the subject is an instance of this class and passes the workflow's applicability tests (iiplat:applicabilityTest), if it names any; a corpus's query and shape are evaluated for a subject of this class." ;
+    schema:domainIncludes iiplat:Workflow , iiplat:InformationCorpus ;
     schema:rangeIncludes rdfs:Class .
 
 iiplat:issuesCredentialType a rdf:Property ;
@@ -204,10 +205,99 @@ iiplat:bountyTemplate a rdf:Property ;
 
 iiplat:workflowSubject a rdf:Property ;
     rdfs:label "workflowSubject" ;
-    skos:definition "Identifies the subject of a workflow run — the entity the workflow is run for, such as an activity or an agent — in respect of which a workflow artefact was produced: a bounty instantiated from a workflow step's bounty template, a review, a report." ;
+    skos:definition "Identifies the subject of a workflow run — the entity the workflow is run for, such as an activity or an agent — in respect of which some work is performed (typically the production of specific information corpora) during the workflow run." ;
     schema:domainIncludes iibount:Bounty ;
     schema:rangeIncludes owl:Thing ;
     skos:editorialNote "On a bounty it is given together with iibount:forWorkflowStep, never alone, and is added by II at the template's instantiation rather than written by the bounty's author (BE TS-0001 \"Bounty templates\"). BE TS-0013 §13 uses the same term for the subject of any workflow artefact." .
+
+## ---------------------------------------------------------------------------
+## Information corpora and questions
+##
+## How a standard says what information it wants about an entity, and how
+## that information is obtained. A standard mints a property for every piece
+## of information it cares about at a given point in an entity's lifecycle,
+## groups those properties into information corpora — one per workflow step,
+## the corpus being what the step produces — and drafts one question per
+## property as the instrument through which the property's value is obtained
+## from an agent. Review is modelled the same way: a review step produces a
+## review corpus whose properties are the standard's review predicates, one
+## predicate per review objective, each answered by the reviewer once per 
+## statement or claim under review as an iiplat:Review (see "Reviews" below). 
+## A corpus's information is identified per (subject, property), never per 
+## property alone: a core corpus has the one subject $this, a review corpus 
+## as many subjects as there are statements to review. Nothing currently links 
+## a core property to its review counterpart, or a proposed value to its 
+## implemented one, other than corpus membership (under reconsideration 2026-12-01).
+## ---------------------------------------------------------------------------
+
+iiplat:InformationCorpus a rdfs:Class ;
+    rdfs:label "InformationCorpus" ;
+    skos:definition "A named body of information about one entity: the set of properties (dcterms:hasPart) whose values, once recorded on the ledger for the entity, make the corpus up. The corpus's information for an entity is the latest statement per (subject, member property) over the corpus's subjects: for a core corpus the entity itself; for a review corpus the latest statements of the corpus it reviews, each reviewed under each member property. A workflow step typically produces exactly one corpus (iiplat:producesCorpus); the corpus's query (iiplat:sparqlQueryText) selects its information for a given entity and its shape (iiplat:corpusShape) says when it is complete." ;
+    skos:editorialNote "The members of a corpus are rdf:Property nodes, listed with dcterms:hasPart on the corpus node; the inverse is not asserted. A corpus's answers are recorded in the form its iiplat:answerType names. The values of a core corpus — one answered by the entity's owner — are unwrapped by the Fluree projector onto the entity (BE TS-0005 step 4); those of a review corpus — iiplat:Review nodes, recorded by a reviewer who is not the entity's author — stay reified, so a review corpus's query selects review nodes, one hop further from $this than a core corpus's query, and selects the latest per reviewed statement itself. A review corpus therefore holds many pieces of information under one member property — one per statement reviewed — which is the rule applied, not an exception to it. The corpus a review corpus reviews is not yet named on the corpus node (Prototype); its query encodes it." .
+
+iiplat:sparqlQueryText a rdf:Property ;
+    rdfs:label "sparqlQueryText" ;
+    skos:definition "The text of the SPARQL query that selects an information corpus's information for one entity from the ledger: one complete SELECT query in which the entity is the variable $this, which must occur in the text only as that variable. The query selects the latest statement per (subject, member property): for a core corpus the subject is $this; for a review corpus the subjects are the latest statements of the reviewed corpus for $this, and the query selects the latest iiplat:Review of each under each member property." ;
+    schema:domainIncludes iiplat:InformationCorpus ;
+    schema:rangeIncludes xsd:string .
+
+iiplat:corpusShape a rdf:Property ;
+    rdfs:label "corpusShape" ;
+    skos:definition "The SHACL node shape that an entity conforms to when the corpus is complete for it: every member property carries, for every subject of the corpus, a value satisfying the property's shape — for a core corpus one value per property on the entity; for a review corpus one iiplat:Review per member property for every latest statement of the reviewed corpus. Corpus completeness is distinct from the completion of the step that produces the corpus — a review step, for instance, completes only when every review's outcome is one the standard accepts; a fresh statement by the owner has no review and makes the review corpus incomplete again for that statement alone." ;
+    schema:domainIncludes iiplat:InformationCorpus ;
+    schema:rangeIncludes sh:NodeShape .
+
+iiplat:answerType a rdf:Property ;
+    rdfs:label "answerType" ;
+    skos:definition "The class of node in which an answer to a question of the corpus is submitted: rdf:Statement for a plain statement, claimont:Claim for a claim that must carry evidence (claimont:isSupportedBy), iiplat:Review for a review of a recorded statement or claim. One form per corpus; a corpus whose answer type is iiplat:Review is a review corpus." ;
+    schema:domainIncludes iiplat:InformationCorpus ;
+    schema:rangeIncludes rdfs:Class .
+
+iiplat:producesCorpus a rdf:Property ;
+    rdfs:label "producesCorpus" ;
+    skos:definition "The information corpus a workflow step produces: the information the step's actor records for the subject while the step is open, and whose completeness the step's completion test rests on (but is not necessarily identical to)." ;
+    schema:domainIncludes iiplat:WorkflowStep ;
+    schema:rangeIncludes iiplat:InformationCorpus .
+
+iiplat:measurand a rdf:Property ;
+    rdfs:label "measurand" ;
+    skos:definition "The property whose value a question obtains. A question is an aiao:Instrument that is also a schema:Question: its schema:name is its short title, its schema:text the question put to the agent, and its measurand the property — a member of one or more information corpora — that the answer supplies." ;
+    schema:domainIncludes aiao:Instrument , schema:Question ;
+    schema:rangeIncludes rdf:Property ;
+    skos:editorialNote "The shape an answer must satisfy is not carried by the question: it is the SHACL property shape whose sh:path is the measurand, defined by the standard beside the property." .
+
+## ---------------------------------------------------------------------------
+## Reviews
+##
+## A review is a reviewer's judgement of one recorded statement or claim
+## against one objective that the governing standard sets, with an outcome
+## drawn from the standard's own concept scheme and motivated by the
+## reviewer's answers to the standard's review questions. It is a reified
+## triple: the statement or claim reviewed, the standard's review predicate
+## for the objective, the outcome. The objectives a standard reviews for —
+## each a review predicate it mints, e.g. ccts:hasValidationReviewOutcome —
+## and the outcomes each admits — the predicate's shape pins the scheme —
+## are the standard's to define: II fixes only the shape of the review.
+## ---------------------------------------------------------------------------
+
+## iiplat:Review added 2026-12-01; decided that day over a design with 
+## iiplat:objective and iiplat:outcome properties and a scheme of objectives, 
+## so that a review is an ordinary piece of corpus information — its predicate
+## a corpus member, a question's measurand and a property shape's path — 
+## and an ordinary reified triple that the projector and any query over 
+## statements already understand. 
+iiplat:Review a rdfs:Class ;
+    rdfs:label "Review" ;
+    rdfs:subClassOf rdf:Statement ;
+    skos:definition "A reviewer's assessment of one rdf:Statement or claimont:Claim against one review objective, recorded as a reified triple: its rdf:subject is the statement or claim reviewed; its rdf:predicate is the review predicate the governing standard mints for the objective (one such property per objective, a member of the standard's review corpus); its rdf:object is the outcome, a concept of the standard's scheme of outcomes for that objective, as the predicate's property shape constrains it. The review is motivated by the statements or claims the reviewer published in answering the review questions designated for the information under review (iiplat:motivation)." ;
+    skos:editorialNote "A node is typed with both iiplat:Review and rdf:Statement, explicitly, as the platform's validators apply no rdfs:subClassOf entailment. A review is recorded by a reviewer who is not the author of what it reviews, so it stays reified as recorded rather than being unwrapped onto the subject's entity by the Fluree projector (BE TS-0005 step 4); because it is pinned to the IRI of the statement it reviews, a fresh statement by the owner needs a fresh review. Not to be confused with the legacy iiplat:isReviewOf, which related one document to another." .
+
+iiplat:motivation a rdf:Property ;
+    rdfs:label "motivation" ;
+    skos:definition "The statements and claims that motivate a review's outcome (its rdf:object): the rdf:Statements and/or claimont:Claims that the reviewer published when answering the review questions designated, by the governing standard, for the information under review. A review names one or more; a review step's completion test requires it." ;
+    schema:domainIncludes iiplat:Review ;
+    schema:rangeIncludes rdf:Statement , claimont:Claim ;
+    skos:editorialNote "The review questions are the questions (aiao:Instrument, schema:Question) of the review corpus whose members the reviewed information's properties have as review counterparts; their answers are the reviewer's own recorded statements or claims, and the review refers to them by IRI rather than restating them. Until 2026-12-01 (unreleased) a motivation was a string on the review statement itself." .
 
 ## ---------------------------------------------------------------------------
 ## Standards

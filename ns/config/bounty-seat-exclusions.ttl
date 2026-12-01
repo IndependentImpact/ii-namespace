@@ -1,0 +1,21 @@
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+<https://independentimpact.org/ns/config/bounty-seat-exclusions> a skos:ConceptScheme ;
+    dcterms:title "II bounty seat exclusions" ;
+    dcterms:description "Classes of agent a bounty seat excludes from claiming it, whatever their reputation: the values of iibount:seatExclusion (ii-backend TS-0001). A seat may carry several." ;
+    skos:hasTopConcept <https://independentimpact.org/ns/config/bounty-seat-exclusions#WORKFLOW_SUBJECT_AUTHOR> , <https://independentimpact.org/ns/config/bounty-seat-exclusions#BOUNTY_OWNER> .
+
+<https://independentimpact.org/ns/config/bounty-seat-exclusions#WORKFLOW_SUBJECT_AUTHOR> a skos:Concept ;
+    skos:inScheme <https://independentimpact.org/ns/config/bounty-seat-exclusions> ;
+    skos:topConceptOf <https://independentimpact.org/ns/config/bounty-seat-exclusions> ;
+    skos:notation "WORKFLOW_SUBJECT_AUTHOR" ;
+    skos:prefLabel "Workflow subject's author"@en ;
+    skos:definition "The author of the entity the bounty's workflow run is for (iiplat:workflowSubject) may not claim the seat: the primary agent of a workflow cannot review their own work." .
+
+<https://independentimpact.org/ns/config/bounty-seat-exclusions#BOUNTY_OWNER> a skos:Concept ;
+    skos:inScheme <https://independentimpact.org/ns/config/bounty-seat-exclusions> ;
+    skos:topConceptOf <https://independentimpact.org/ns/config/bounty-seat-exclusions> ;
+    skos:notation "BOUNTY_OWNER" ;
+    skos:prefLabel "Bounty owner"@en ;
+    skos:definition "The agent who owns (funds) the bounty may not claim the seat. For a workflow-step bounty the owner is the subject's author, so this coincides with the workflow subject's author; stated separately for bounties that are not anchored to a workflow step." .

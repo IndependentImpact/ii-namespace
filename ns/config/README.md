@@ -12,6 +12,7 @@ One SKOS concept scheme per file: the controlled enumerations that constrain val
 | [`hedera-networks.ttl`](hedera-networks.ttl)                   | legacy `hed:HederaNetworkNameShape` (review: may become `hgo:Network` individuals) |
 | [`bounty-types.ttl`](bounty-types.ttl)                         | `iibount:bountyType` (ii-backend TS-0001)                                          |
 | [`bounty-seat-types.ttl`](bounty-seat-types.ttl)               | `iibount:seatType` (ii-backend TS-0001)                                            |
+| [`bounty-seat-exclusions.ttl`](bounty-seat-exclusions.ttl)     | `iibount:seatExclusion` (ii-backend TS-0001)                                       |
 | [`agent-types.ttl`](agent-types.ttl)                           | `iiplat:agentType`                                                                 |
 | [`action-request-types.ttl`](action-request-types.ttl)         | `iibount:actionRequestType` (ii-backend TS-0001)                                   |
 | [`task-outcomes.ttl`](task-outcomes.ttl)                       | `iibount:taskOutcome` (ii-backend TS-0001)                                         |
