@@ -167,15 +167,16 @@ iiplat:completionTest a rdf:Property ;
 
 iiplat:applicabilityTest a rdf:Property ;
     rdfs:label "applicabilityTest" ;
-    skos:definition "Identifies a test — a SHACL node shape (sh:NodeShape) the subject must conform to, or a SPARQL ASK query (iiplat:SparqlAskQuery) that must answer true for it — with which it is evaluated whether the entity — a workflow, a workflow step, a methodology, an indicator — applies to a subject, typically an aiao:Activity or an aiao:Agent. The entity applies to a subject only if the subject passes every applicability test it names; an entity naming none applies to every subject of its class. On a workflow it is evaluated beside iiplat:subjectClass: the workflow is offered to a subject of that class only if the subject passes the tests. On a workflow step it decides whether the step is offered to the subject and counts toward the completion of its run: applicability is distinct from readiness — a step's readiness tests say whether a subject may start a step that applies to it; its applicability tests say whether the step applies to the subject at all, and a step that does not apply is neither offered nor required." ;
+    skos:definition "Identifies a test — a SHACL node shape (sh:NodeShape) the subject must conform to, or a SPARQL ASK query (iiplat:SparqlAskQuery) that must answer true for it — with which it is evaluated whether the entity — a workflow, a workflow step, a methodology, an indicator — applies to a subject, typically an aiao:Activity or an aiao:Agent. The entity applies to a subject only if the subject passes every applicability test it names; an entity naming none applies to every subject of its class. On a workflow it is evaluated beside iiplat:forSubjectClass: the workflow is offered to a subject of that class only if the subject passes the tests. On a workflow step it decides whether the step is offered to the subject and counts toward the completion of its run: applicability is distinct from readiness — a step's readiness tests say whether a subject may start a step that applies to it; its applicability tests say whether the step applies to the subject at all, and a step that does not apply is neither offered nor required." ;
     schema:domainIncludes iiplat:Workflow , iiplat:WorkflowStep , meth:Methodology , impact:Indicator ;
     schema:rangeIncludes sh:NodeShape , iiplat:SparqlAskQuery .
 
-iiplat:subjectClass a rdf:Property ;
-    rdfs:label "subjectClass" ;
-    skos:definition "The class of entity a workflow is run for, or an information corpus is compiled for, such as aiao:Activity or aiao:Agent. A workflow is offered to a subject only if the subject is an instance of this class and passes the workflow's applicability tests (iiplat:applicabilityTest), if it names any; a corpus's query and shape are evaluated for a subject of this class." ;
-    schema:domainIncludes iiplat:Workflow , iiplat:InformationCorpus ;
-    schema:rangeIncludes rdfs:Class .
+iiplat:forSubjectClass a rdf:Property ;
+    rdfs:label "forSubjectClass" ;
+    skos:definition "The class of entity a workflow is run for, an information corpus is compiled for, or an information action records or reviews a value for, such as aiao:Activity or aiao:Agent. A workflow is offered to a subject only if the subject is an instance of this class and passes the workflow's applicability tests (iiplat:applicabilityTest), if it names any; a corpus's query and shape are evaluated for a subject of this class; an information action (iiplat:ProvideValue, iiplat:ReviewValue) names it only where its property's domain (schema:domainIncludes) has several classes and the action is for a subset of them — an action naming none covers them all." ;
+    schema:domainIncludes iiplat:Workflow , iiplat:InformationCorpus , iiplat:ProvideValue , iiplat:ReviewValue ;
+    schema:rangeIncludes rdfs:Class ;
+    skos:editorialNote "Renamed 2026-12-02 from iiplat:subjectClass (unreleased), for symmetry with iiplat:forProperty and iiplat:forObjectClass on the information actions; BE TS-0003, the platform shapes and the CCTS workflows that used the old name are to follow." .
 
 iiplat:issuesCredentialType a rdf:Property ;
     rdfs:label "issuesCredentialType" ;
@@ -235,7 +236,7 @@ iiplat:workflowSubject a rdf:Property ;
 
 iiplat:InformationCorpus a rdfs:Class ;
     rdfs:label "InformationCorpus" ;
-    skos:definition "A named body of information about one entity: the set of properties (dcterms:hasPart) whose values, once recorded on the ledger for the entity, make the corpus up. The corpus's information for an entity is the latest statement per (subject, member property) over the corpus's subjects: for a core corpus the entity itself; for a review corpus the latest statements of the corpus it reviews, each reviewed with the relevant review predicate (e.g., `ccts:hasValidationReviewOutcome` for a validation review corpus, or `ccts:hasVerificationReviewOutcome` for a verification review corpus) among the member properties as the review's rdf:predicate, the remaining members being the review questions' properties whose answers motivate those reviews. A workflow step typically produces exactly one corpus (iiplat:producesCorpus); the corpus's query (iiplat:sparqlQueryText) selects its information for a given entity and its shape (iiplat:corpusShape) says when it is complete." ;
+    skos:definition "A named body of information about one entity: the set of properties (dcterms:hasPart) whose values, once recorded on the ledger for the entity, make the corpus up. The corpus's information for an entity is the latest statement per (subject, member property) over the corpus's subjects: for a core corpus the entity itself; for a review corpus the latest statements of the corpus it reviews, each reviewed with the relevant review predicate (e.g., `ccts:hasValidationReviewOutcome` for a validation review corpus, or `ccts:hasVerificationReviewOutcome` for a verification review corpus) among the member properties as the review's rdf:predicate, the remaining members being the review questions' properties, whose answers — statements about the reviewed statement — motivate those reviews. A workflow step typically produces exactly one corpus (iiplat:producesCorpus); the corpus's query (iiplat:sparqlQueryText) selects its information for a given entity and its shape (iiplat:corpusShape) says when it is complete." ;
     skos:editorialNote "The members of a corpus are rdf:Property nodes, listed with dcterms:hasPart on the corpus node; the inverse is not asserted. A corpus's answers are recorded in the form its iiplat:answerType names. The values of a core corpus — one answered by the entity's owner — are unwrapped by the Fluree projector onto the entity (BE TS-0005 step 4); those of a review corpus — recorded by a reviewer who is not the entity's author — stay reified. A review corpus's members were, until 2026-12-01, the review questions' properties alone; they now also comprise the review predicates, the values an iiplat:Review carries as its rdf:predicate. Its query therefore selects, one hop further from $this than a core corpus's query, the latest review per reviewed statement for each review predicate, together with the reviewer's answers to the review questions that each review names under iiplat:motivation, which the query returns unwrapped (subject, predicate, object), as a core corpus's query returns the owner's. A review corpus holds many pieces of information for one review predicate — one review per statement reviewed — which is the rule applied, not an exception to it. The corpus a review corpus reviews is not yet named on the corpus node (Prototype); its query encodes it." .
 
 iiplat:sparqlQueryText a rdf:Property ;
@@ -254,7 +255,8 @@ iiplat:answerType a rdf:Property ;
     rdfs:label "answerType" ;
     skos:definition "The class of node in which an answer to a question of the corpus is submitted: rdf:Statement for a plain statement, claimont:Claim for a claim that must carry evidence (claimont:isSupportedBy), iiplat:Review for a review of a recorded statement or claim. One form per corpus for the answers to its questions; a review corpus holds, besides, the iiplat:Review nodes whose rdf:predicate is one of its review predicates, their form fixed by that class." ;
     schema:domainIncludes iiplat:InformationCorpus ;
-    schema:rangeIncludes rdfs:Class .
+    schema:rangeIncludes rdfs:Class ;
+    skos:editorialNote "Since 2026-12-02 derivable: the form of each member's answers is the iiplat:expectedOutputType of the information action for that member. Kept for now; a candidate for retirement once the actions are in use." .
 
 iiplat:producesCorpus a rdf:Property ;
     rdfs:label "producesCorpus" ;
@@ -267,7 +269,7 @@ iiplat:measurand a rdf:Property ;
     skos:definition "The property whose value a question obtains. A question is an aiao:Instrument that is also a schema:Question: its schema:name is its short title, its schema:text the question put to the agent, and its measurand the property — a member of one or more information corpora — that the answer supplies." ;
     schema:domainIncludes aiao:Instrument , schema:Question ;
     schema:rangeIncludes rdf:Property ;
-    skos:editorialNote "The shape an answer must satisfy is not carried by the question: it is the SHACL property shape whose sh:path is the measurand, defined by the standard beside the property." .
+    skos:editorialNote "The shape an answer must satisfy is not carried by the question: it is the SHACL property shape whose sh:path is the measurand, defined by the standard beside the property. A question named by an information action under iiplat:performWithInstrument must have that action's iiplat:forProperty as its measurand; a disagreement is an error." .
 
 ## ---------------------------------------------------------------------------
 ## Reviews
@@ -297,10 +299,91 @@ iiplat:Review a rdfs:Class ;
 
 iiplat:motivation a rdf:Property ;
     rdfs:label "motivation" ;
-    skos:definition "The statements and claims that motivate a review's outcome (its rdf:object): the rdf:Statements and/or claimont:Claims that the reviewer published when answering the review questions designated, by the governing standard, for the information under review. A review names one or more; a review step's completion test requires it." ;
+    skos:definition "The statements and claims that motivate a review's outcome (its rdf:object): the rdf:Statements and/or claimont:Claims that the reviewer published when answering the review questions designated, by the governing standard, for the information under review. Each motivation is itself a statement about the reviewed statement or claim — its rdf:subject is the review's rdf:subject — and is the output of one of the actions the review's iiplat:ReviewValue names under iiplat:motivateWith, for the same reviewed statement and by the same reviewer; a review names one motivation per action so named, and a review step's completion test requires them." ;
     schema:domainIncludes iiplat:Review ;
     schema:rangeIncludes rdf:Statement , claimont:Claim ;
-    skos:editorialNote "The review questions are the questions (aiao:Instrument, schema:Question) of the review corpus whose members the reviewed information's properties have as review counterparts; their answers are the reviewer's own recorded statements or claims, and the review refers to them by IRI rather than restating them. Until 2026-12-01 (unreleased) a motivation was a string on the review statement itself." .
+    skos:editorialNote "The review questions are the questions (aiao:Instrument, schema:Question) with which the iiplat:ProvideValue actions named under iiplat:motivateWith are performed; their answers are the reviewer's own recorded statements or claims, members of the review corpus, and the review refers to them by IRI rather than restating them. Decided 2026-12-02: an answer's subject is the reviewed statement, not the entity the statement is about — so that a multi-valued property's statements are each answered for, and a fresh statement by the owner has no answers until reviewed afresh — and the minimum is one per action named under iiplat:motivateWith rather than a flat one. Until 2026-12-01 (unreleased) a motivation was a string on the review statement itself." .
+
+## ---------------------------------------------------------------------------
+## Information actions
+##
+## How a standard says who obtains a piece of information, with what, and in
+## what form — and how a core property is linked to its review. For every
+## property it mints, a standard declares the action of providing a value
+## for it (iiplat:ProvideValue) and, where the property is reviewed, the
+## action of reviewing a value of it (iiplat:ReviewValue). Both are
+## iiplat:Actions, so they carry reputation requirements as any action does
+## (iiplat:hasReputationRule) and trigger events as any action does. The
+## action names the property (iiplat:forProperty), optionally the classes of
+## subject and value it covers (iiplat:forSubjectClass, iiplat:forObjectClass), the
+## instruments it is performed with (iiplat:performWithInstrument), the form
+## of its output (iiplat:expectedOutputType) and, optionally, a test of that
+## output (iiplat:outputValidityTest). A review action names besides the
+## review predicate its reviews carry (iiplat:reviewPredicate) and the
+## provide-value actions whose outputs motivate them (iiplat:motivateWith):
+## that is the explicit link from a core property to its review questions.
+## Decided 2026-12-02; supersedes "corpus membership is the only structure".
+## ---------------------------------------------------------------------------
+
+iiplat:ProvideValue a rdfs:Class ;
+    rdfs:label "ProvideValue" ;
+    rdfs:subClassOf iiplat:Action ;
+    skos:definition "The action of recording a value of one property (iiplat:forProperty) for a subject, as an rdf:Statement or a claimont:Claim (iiplat:expectedOutputType) reifying ⟨subject, property, value⟩. An instance covers one property, for the subject classes and value classes it names or, naming none, all of the property's; it is performed with one of the instruments it names (iiplat:performWithInstrument), each a question whose iiplat:measurand is the property; and it may carry reputation requirements an agent must meet to perform it (iiplat:hasReputationRule)." ;
+    skos:editorialNote "Typed both iiplat:ProvideValue and iiplat:Action (and skos:Concept, as any action), explicitly, as the platform's validators apply no subclass entailment. A standard may subclass it. Best practice: name an instance for its property — ccts:provideValueFor-treeSpecies-proposed. Where no iiplat:outputValidityTest is given, the output is held to the derived test: a node of the expected output type reifying a subject of a covered class, the property, and a value satisfying the property's shape (the reified thin wrapper of BE TS-0005). The provide-value action for a review question's property is the action a reviewer performs in answering it, and is named by the review action under iiplat:motivateWith." .
+
+iiplat:ReviewValue a rdfs:Class ;
+    rdfs:label "ReviewValue" ;
+    rdfs:subClassOf iiplat:Action ;
+    skos:definition "The action of reviewing a recorded statement or claim of one property (iiplat:forProperty) against one review objective, producing an iiplat:Review whose rdf:subject is the statement or claim reviewed, whose rdf:predicate is the review predicate the action names (iiplat:reviewPredicate), and whose motivations (iiplat:motivation) are the outputs, for that same statement, of the provide-value actions the action names under iiplat:motivateWith. An agent may perform a review-value action only if it meets the reputation requirements of that action and of every action it names under iiplat:motivateWith." ;
+    skos:editorialNote "Typed both iiplat:ReviewValue and iiplat:Action (and skos:Concept), explicitly. A standard may subclass it — e.g. one subclass per review objective, its shape fixing iiplat:reviewPredicate with sh:hasValue — but an instance always carries iiplat:reviewPredicate itself: the platform reads the objective from the instance, never from its class. Best practice: name an instance for the property reviewed — ccts:reviewValueFor-treeSpecies-proposed. Where no iiplat:outputValidityTest is given, the output is held to the derived test: an iiplat:Review (or the expected subclass) whose rdf:subject is a latest statement of the property for a subject of a covered class, whose rdf:predicate is the review predicate, whose rdf:object satisfies that predicate's shape, and whose motivations are as iiplat:motivation requires." .
+
+iiplat:forProperty a rdf:Property ;
+    rdfs:label "forProperty" ;
+    skos:definition "The property an information action is about: the one a provide-value action records a value of, or a review-value action reviews a value of. Exactly one per action." ;
+    schema:domainIncludes iiplat:ProvideValue , iiplat:ReviewValue ;
+    schema:rangeIncludes rdf:Property ;
+    skos:editorialNote "On a provide-value action it must equal the iiplat:measurand of every instrument the action names under iiplat:performWithInstrument; a disagreement among the three is an error — no one of them takes precedence (platform shape, ii-backend). Named iiplat:forProperty rather than iiplat:property to keep clear of rdf:Property." .
+
+iiplat:forObjectClass a rdf:Property ;
+    rdfs:label "forObjectClass" ;
+    skos:definition "The class of value an information action covers, where the action's property admits values of several classes (schema:rangeIncludes) and the action is for a subset of them. An action naming none covers every class in the property's range." ;
+    schema:domainIncludes iiplat:ProvideValue , iiplat:ReviewValue ;
+    schema:rangeIncludes rdfs:Class ;
+    skos:editorialNote "The counterpart, for the value, of iiplat:forSubjectClass for the subject. Added 2026-12-02 with the information actions (as iiplat:objectClass, renamed the same day)." .
+
+iiplat:performWithInstrument a rdf:Property ;
+    rdfs:label "performWithInstrument" ;
+    skos:definition "An instrument with which an information action can be performed — for a provide-value action, a question (aiao:Instrument, schema:Question) whose iiplat:measurand is the action's property. An action may name several; an agent performs it with one of them." ;
+    schema:domainIncludes iiplat:ProvideValue , iiplat:ReviewValue ;
+    schema:rangeIncludes aiao:Instrument ;
+    skos:editorialNote "Action, instrument and property triangulate: the action names both, and the instrument names the property. All three are kept, for convenience, under the constraint that they agree (see iiplat:forProperty)." .
+
+iiplat:expectedOutputType a rdf:Property ;
+    rdfs:label "expectedOutputType" ;
+    skos:definition "The class of node an information action produces: rdf:Statement or claimont:Claim for a provide-value action, iiplat:Review or a subclass of it for a review-value action. One per action." ;
+    schema:domainIncludes iiplat:ProvideValue , iiplat:ReviewValue ;
+    schema:rangeIncludes rdfs:Class ;
+    skos:editorialNote "For the convenience of clients, which can prepare the output's form from the action alone; the list of forms will grow as action kinds are added. It must agree with the action's iiplat:outputValidityTest where one is given. Takes over from iiplat:answerType on the corpus, which it makes derivable." .
+
+iiplat:outputValidityTest a rdf:Property ;
+    rdfs:label "outputValidityTest" ;
+    skos:definition "A SHACL node shape that an information action's output must conform to: that it is reified as the expected output type names and carries what the action requires. Optional — where an action names none, the platform applies the test it derives from the action's own properties (see iiplat:ProvideValue and iiplat:ReviewValue); a standard names one only to require more." ;
+    schema:domainIncludes iiplat:ProvideValue , iiplat:ReviewValue ;
+    schema:rangeIncludes sh:NodeShape .
+
+iiplat:reviewPredicate a rdf:Property ;
+    rdfs:label "reviewPredicate" ;
+    skos:definition "The review predicate a review-value action's reviews must carry as their rdf:predicate — the property the governing standard mints for the review objective the action serves (e.g. ccts:hasValidationReviewOutcome), whose shape pins the outcomes the objective admits. Exactly one per action: the action's objective is this predicate." ;
+    schema:domainIncludes iiplat:ReviewValue ;
+    schema:rangeIncludes rdf:Property ;
+    skos:editorialNote "Chosen 2026-12-02 over an objective concept (which would reintroduce the scheme of objectives dropped on 2026-12-01) and over leaving the predicate to a subclass's shape (which the platform would have to parse): the objective is the predicate, and the instance says which." .
+
+iiplat:motivateWith a rdf:Property ;
+    rdfs:label "motivateWith" ;
+    skos:definition "A provide-value action whose output, for the statement under review, a review-value action's reviews name under iiplat:motivation — typically the action of answering one of the review questions the standard designates for the reviewed property. A review-value action names one or more; its reviews carry one motivation per action named, and an agent must meet the reputation requirements of every action named as well as the review action's own." ;
+    schema:domainIncludes iiplat:ReviewValue ;
+    schema:rangeIncludes iiplat:ProvideValue ;
+    skos:editorialNote "This is the link from a core property to its review questions: core property → iiplat:ReviewValue for it → iiplat:motivateWith → the iiplat:ProvideValue actions → their iiplat:forProperty, the review questions' properties. A motivating action may be named by several review actions." .
 
 ## ---------------------------------------------------------------------------
 ## Standards
@@ -702,7 +785,7 @@ iiplat:Action a rdfs:Class ;
     rdfs:label "Action" ;
     skos:definition "Something that an agent does on the Independent Impact platform — e.g., submitting a review, claiming a seat, or cancelling a seat during the mission phase. An action is a skos:Concept of some published concept scheme — either II's or a standard's — with a skos:prefLabel. Some actions have reputation rules (requirements or adjustments) associated with them, others do not." ;
     rdfs:subClassOf skos:Concept ;
-    skos:editorialNote "Best practice: name an action with a leading verb — ccts-rr:submit-project-design, not ccts-rr:project-design — so that the name reads as what the agent does. Typed BOTH iiplat:Action AND skos:Concept, explicitly, as domains are, since the platform's validators apply no subclass entailment; a concept is a domain, an action or an event, never two of these. Declared 2026-11-25 as iiplat:ReputationAction, a class of reputation trigger; renamed iiplat:Action the same day, since an action exists whether or not a reputation rule names it — the kind of trigger still matters to the audit trail, an action being the agent's own doing where an event (iiplat:Event) is the consequence of someone else's." .
+    skos:editorialNote "Best practice: name an action with a leading verb — ccts-rr:submit-project-design, not ccts-rr:project-design — so that the name reads as what the agent does. Typed BOTH iiplat:Action AND skos:Concept, explicitly, as domains are, since the platform's validators apply no subclass entailment; a concept is a domain, an action or an event, never two of these. Subclasses iiplat:ProvideValue and iiplat:ReviewValue (2026-12-02) are the actions of providing and of reviewing a value of a property; a standard subclasses further as it needs. Declared 2026-11-25 as iiplat:ReputationAction, a class of reputation trigger; renamed iiplat:Action the same day, since an action exists whether or not a reputation rule names it — the kind of trigger still matters to the audit trail, an action being the agent's own doing where an event (iiplat:Event) is the consequence of someone else's." .
 
 iiplat:Event a rdfs:Class ;
     rdfs:label "Event" ;
