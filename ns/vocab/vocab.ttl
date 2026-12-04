@@ -135,7 +135,7 @@ iiplat:Workflow a rdfs:Class ;
 
 iiplat:WorkflowStep a rdfs:Class ;
     rdfs:label "WorkflowStep" ;
-    skos:definition "A single action, process or procedure of a workflow. Note that some workflows are modular and that a specific step can therefore appear in multiple workflows." .
+    skos:definition "A single action, process or procedure of a workflow. Note that some workflows are modular and that a specific step can therefore appear in multiple workflows. A step says what must be done for the subject by the actions it requires (iiplat:requiresAction), or by the corpus it produces (iiplat:producesCorpus), whose actions are then derived; what it demands of the agent follows from those actions, plus any rules of its own (iiplat:hasReputationRule)." .
 
 iiplat:hasWorkflowStep a rdf:Property ;
     rdfs:label "hasWorkflowStep" ;
@@ -260,9 +260,17 @@ iiplat:answerType a rdf:Property ;
 
 iiplat:producesCorpus a rdf:Property ;
     rdfs:label "producesCorpus" ;
-    skos:definition "The information corpus a workflow step produces: the information the step's actor records for the subject while the step is open, and whose completeness the step's completion test rests on (but is not necessarily identical to)." ;
+    skos:definition "The information corpus a workflow step produces: the information the step's actor records for the subject while the step is open, and whose completeness the step's completion test rests on (but is not necessarily identical to). A step that names a corpus and no action under iiplat:requiresAction requires, by derivation, every information action whose output property — the iiplat:forProperty of an iiplat:ProvideValue, the iiplat:reviewPredicate of an iiplat:ReviewValue — is a member of the corpus; naming the corpus is the convenience, the actions are what is required." ;
     schema:domainIncludes iiplat:WorkflowStep ;
-    schema:rangeIncludes iiplat:InformationCorpus .
+    schema:rangeIncludes iiplat:InformationCorpus ;
+    skos:editorialNote "The derivation was decided 2026-12-04 with iiplat:requiresAction (BE TS-0003 \"Bounty-anchored steps\"). A step names at least one of the two." .
+
+iiplat:requiresAction a rdf:Property ;
+    rdfs:label "requiresAction" ;
+    skos:definition "An action (iiplat:Action) that must be performed, for the subject, for a workflow step to be completed — typically an information action of the standard the workflow targets: an iiplat:ProvideValue for each property that the step's actor must supply, or an iiplat:ReviewValue for each statement that the step must review. A step names one or more actions, or names the corpus whose actions it requires (iiplat:producesCorpus) - but not both. What performing a required action demands of the agent — the reputation requirements — the step inherits from the actions it names, and from every action that a review-value action names under iiplat:motivateWith; a step may add its own reputation requirements to them (via iiplat:hasReputationRule on the step), but may never relax them." ;
+    schema:domainIncludes iiplat:WorkflowStep ;
+    schema:rangeIncludes iiplat:Action ;
+    skos:editorialNote "Added 2026-12-04. The range is iiplat:Action rather than the two information actions so that actions of other kinds, as II or a standard comes to define them, can be required by a step without a new predicate. II defines no actions of its own yet; a step's actions are a standard's. On a bounty-anchored step the actions are what the step's bounty tasks name (iibount:taskAction), one task per action and subject." .
 
 iiplat:measurand a rdf:Property ;
     rdfs:label "measurand" ;
@@ -825,10 +833,10 @@ iiplat:reputationDomain a rdf:Property ;
 
 iiplat:hasReputationRule a rdf:Property ;
     rdfs:label "hasReputationRule" ;
-    skos:definition "Relates an action or an event to one of the reputation rules it carries: a reputation requirement an agent must meet to perform the action, or a reputation adjustment the action or event brings about. An action or an event carries any number of rules, none included; a reputation requirement is carried by an action only, never by an event." ;
-    schema:domainIncludes iiplat:Action , iiplat:Event ;
+    skos:definition "Relates an action or an event to one of the reputation rules it carries: a reputation requirement an agent must meet to perform the action, or a reputation adjustment the action or event brings about. An action or an event carries any number of rules, none included; a reputation requirement is carried by an action only, never by an event. On a workflow step (since 2026-12-04) it relates the step to a reputation requirement the step demands over and above those of the actions it requires (iiplat:requiresAction): a step's rule may only add — a higher minimum in a domain one of its actions already requires, or a requirement in a domain none of them does — and a step carries requirements only, never adjustments." ;
+    schema:domainIncludes iiplat:Action , iiplat:Event , iiplat:WorkflowStep ;
     schema:rangeIncludes iiplat:ReputationRule ;
-    skos:editorialNote "A standard's rules are reached through the concepts of its scheme: ?concept skos:inScheme <standard> ; iiplat:hasReputationRule ?rule (BE TS-0006 \"The rule node\")." .
+    skos:editorialNote "A standard's rules are reached through the concepts of its scheme: ?concept skos:inScheme <standard> ; iiplat:hasReputationRule ?rule (BE TS-0006 \"The rule node\"). A step's rules are nested in the workflow's definition under the step, ii:<step-uuid>/rules/<ruleNumber>, since the workflow's author is not necessarily the standard's; the Workflow Handler refuses a step rule that does not add to its actions' (BE TS-0003, 422 step_rule_not_additive)." .
 
 ## ---------------------------------------------------------------------------
 ## Reputation rules: Reputation requirements
@@ -881,5 +889,7 @@ iiplat:isReputationTokenOf a rdf:Property ;
 
 iiplat:hasReputationRequirement a rdf:Property ;
     rdfs:label "hasReputationRequirement" ;
-    skos:definition "Relates an action, such as claiming a bounty seat, to a reputation requirement that an agent must meet to perform it." ;
-    schema:rangeIncludes iiplat:ReputationRequirement .
+    skos:definition "Relates a bounty task to a reputation requirement that an agent must meet to hold the seat the task is assigned to. On a task of a workflow-step bounty it is never authored: II derives it at the template's instantiation, per domain the highest minimum over the requirements of the task's action (iibount:taskAction), of every action that action names under iiplat:motivateWith, and of the step's own rules (iiplat:hasReputationRule), and writes the result into the definition it serves; on an ordinary bounty the author writes it." ;
+    schema:domainIncludes iibount:BountyTask ;
+    schema:rangeIncludes iiplat:ReputationRequirement ;
+    skos:editorialNote "Derivation decided 2026-12-04 (BE TS-0001 \"Instantiation\"); the compiled contract reads the task's requirements as before." .

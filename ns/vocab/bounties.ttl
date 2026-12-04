@@ -53,8 +53,9 @@ iibount:BountyTemplate a rdfs:Class ;
 
 iibount:BountyTask a rdfs:Class ;
     rdfs:label "BountyTask" ;
-    skos:definition "A unit of work within a bounty that requires exactly one deliverable, with the reputation requirements an agent must meet to perform it and the rewards paid for completing it." ;
-    rdfs:subClassOf owl:Thing .
+    skos:definition "A unit of work within a bounty: one action (iibount:taskAction) to be performed for one subject (iibount:taskSubject), requiring exactly one deliverable — the action's output — with the reputation requirements an agent must meet to perform it and the rewards paid for completing it." ;
+    rdfs:subClassOf owl:Thing ;
+    skos:editorialNote "Since 2026-12-04 a task names an action, never a deliverable class or an information corpus: what the deliverable is, and the shape it is held to, follow from the action (iiplat:expectedOutputType, iiplat:outputValidityTest). A review of a corpus is therefore several tasks, one per statement reviewed, each with its own deliverable." .
 
 iibount:BountySeat a rdfs:Class ;
     rdfs:label "BountySeat" ;
@@ -65,12 +66,6 @@ iibount:BountyReward a rdfs:Class ;
     rdfs:label "BountyReward" ;
     skos:definition "An amount of one digital asset — HBAR or a Hedera token, such as a reputation token — paid for completing a bounty task." ;
     rdfs:subClassOf owl:Thing .
-
-iibount:CorpusDeliverable a rdfs:Class ;
-    rdfs:label "CorpusDeliverable" ;
-    skos:definition "A deliverable that delivers an information corpus (iibount:requiredDeliverableCorpus): the root node of the submission, naming its task (iibount:isDeliverableFor) and carrying, under dcterms:hasPart, the rdf:Statement nodes that answer the corpus's questions about the bounty's workflow subject — each with the subject as its rdf:subject, a member property as its rdf:predicate, the answer as its rdf:object and, for a review corpus, the reviewer's iiplat:motivation. II asserts the submission record (iibount:submissionRecord) on this node once the contract holds the submission; a corpus's query and a review step's completion test reach a statement's registration time through it. A later delivery may carry any subset of the corpus's statements; the latest registered statement per predicate is the current one." ;
-    rdfs:subClassOf owl:Thing ;
-    skos:editorialNote "Added 2026-11-30 with iibount:requiredDeliverableCorpus (BE TS-0001 \"Submissions by reference\")." .
 
 iibount:ActionRequest a rdfs:Class ;
     rdfs:label "ActionRequest" ;
@@ -198,18 +193,26 @@ iibount:mustCompleteBeforeTask a rdf:Property ;
     schema:domainIncludes iibount:BountyTask ;
     schema:rangeIncludes iibount:BountyTask .
 
-iibount:requiredDeliverableType a rdf:Property ;
-    rdfs:label "requiredDeliverableType" ;
-    skos:definition "The class of which a task's one deliverable must be an instance." ;
+iibount:taskAction a rdf:Property ;
+    rdfs:label "taskAction" ;
+    skos:definition "The action a task consists in performing: an iiplat:Action — in the Prototype an information action of a standard, an iiplat:ProvideValue or an iiplat:ReviewValue — defined by a standard or by II. Exactly one per task. The task's deliverable is the action's output, held to the action's output validity test; the reputation requirements of a workflow-step bounty's task are derived from the action's (iiplat:hasReputationRequirement)." ;
     schema:domainIncludes iibount:BountyTask ;
-    schema:rangeIncludes rdfs:Class .
+    schema:rangeIncludes iiplat:Action ;
+    skos:editorialNote "Added 2026-12-04, replacing iibount:requiredDeliverableType and iibount:requiredDeliverableCorpus, both dropped. On a bounty template the task names its action; the instantiation leaves it as written." .
 
-iibount:requiredDeliverableCorpus a rdf:Property ;
-    rdfs:label "requiredDeliverableCorpus" ;
-    skos:definition "The information corpus (iiplat:InformationCorpus) a task's seat holder must deliver: the statements answering the corpus's questions about the bounty's workflow subject, published onto the run's branch as one iibount:CorpusDeliverable carrying them (dcterms:hasPart), with the subject as their rdf:subject. The alternative to iibount:requiredDeliverableType for a task whose deliverable is a body of statements — a review — rather than one node of a class; a task names one or the other." ;
+iibount:taskSubject a rdf:Property ;
+    rdfs:label "taskSubject" ;
+    skos:definition "The subject the task's action is performed for: for an iiplat:ReviewValue, the rdf:Statement or claimont:Claim to be reviewed (not the entity that the statement or claim is about), so that a review of a corpus is one task per statement; for an iiplat:ProvideValue, the entity a value is recorded for. Exactly one per task of a bounty. On a template it is absent: the instantiation fills it from the run — for a review-value action, with the latest statement of the action's property for the workflow subject, of which there is one, a multi-valued property being answered by one statement carrying all its values." ;
     schema:domainIncludes iibount:BountyTask ;
-    schema:rangeIncludes iiplat:InformationCorpus ;
-    skos:editorialNote "Added 2026-11-30 for review tasks under the information-corpus model: the review step's completion test (the corpus's -approved query) reads the statements, not a deliverable document." .
+    schema:rangeIncludes owl:Thing ;
+    skos:editorialNote "Added 2026-12-04, replacing the task-level use of iibount:subject (which stays on the bounty's root for the bounty's own subject). The deliverable's own subject — a review's rdf:subject — must be the task's subject." .
+
+iibount:subject a rdf:Property ;
+    rdfs:label "subject" ;
+    skos:definition "The subject of a bounty as a whole: the entity the bounty's work is about. On a workflow-step bounty it is the workflow subject, added by II at the template's instantiation; on an ordinary bounty the author writes it." ;
+    schema:domainIncludes iibount:Bounty ;
+    schema:rangeIncludes owl:Thing ;
+    skos:editorialNote "Its earlier use on a task was replaced by iibount:taskSubject on 2026-12-04." .
 
 iibount:hasReward a rdf:Property ;
     rdfs:label "hasReward" ;
@@ -219,22 +222,27 @@ iibount:hasReward a rdf:Property ;
 
 iibount:acceptanceRule a rdf:Property ;
     rdfs:label "acceptanceRule" ;
+    owl:deprecated true ;
     skos:definition "Identifies a reputation rule applied to the reputation account of the holder of a task's seat when the seat holder's final deliverable for the task is undisputed at the bounty's termination. The amount of reputation is the rule's, never the bounty's." ;
     schema:domainIncludes iibount:BountyTask ;
-    schema:rangeIncludes iiplat:ReputationAdjustmentRule .
+    schema:rangeIncludes iiplat:ReputationAdjustmentRule ;
+    skos:editorialNote "Deferred 2026-12-04: reputation adjustment rules on bounty tasks are left to a later round of development (BE docs/ROADMAP.md); until then a task carries none, the platform's shapes refuse one, and the contract's rule arrays are compiled empty. Kept, deprecated, so that the design it belongs to (BE TS-0001 \"Termination\") stays readable." .
 
 iibount:rejectionRule a rdf:Property ;
     rdfs:label "rejectionRule" ;
+    owl:deprecated true ;
     skos:definition "Identifies a reputation rule applied to the reputation account of the holder of a task's seat when a dispute over the task's deliverable is resolved against them." ;
     schema:domainIncludes iibount:BountyTask ;
     schema:rangeIncludes iiplat:ReputationAdjustmentRule ;
-    skos:editorialNote "Applied once disputes exist (the MVE); see ii-backend docs/ROADMAP.md for the phase split." .
+    skos:editorialNote "Applied once disputes exist (the MVE); see ii-backend docs/ROADMAP.md for the phase split. Deferred 2026-12-04 with iibount:acceptanceRule, and kept deprecated for the same reason." .
 
 iibount:noSubmissionRule a rdf:Property ;
     rdfs:label "noSubmissionRule" ;
+    owl:deprecated true ;
     skos:definition "Identifies a reputation rule applied to the reputation account of the holder of a task's seat when the task terminates with no submission from them." ;
     schema:domainIncludes iibount:BountyTask ;
-    schema:rangeIncludes iiplat:ReputationAdjustmentRule .
+    schema:rangeIncludes iiplat:ReputationAdjustmentRule ;
+    skos:editorialNote "Deferred 2026-12-04 with iibount:acceptanceRule, and kept deprecated for the same reason." .
 
 iibount:taskOutcome a rdf:Property ;
     rdfs:label "taskOutcome" ;
@@ -289,9 +297,9 @@ iibount:rewardAmount a rdf:Property ;
 
 iibount:isDeliverableFor a rdf:Property ;
     rdfs:label "isDeliverableFor" ;
-    skos:definition "Relates a deliverable to the bounty task it was submitted for." ;
+    skos:definition "Relates a deliverable to the bounty task it was submitted for. A deliverable is the output of the task's action (iibount:taskAction) — a reviewer's iiplat:Review, an rdf:Statement or claimont:Claim — and carries this predicate itself; its own subject is the task's (iibount:taskSubject). One deliverable per task." ;
     schema:rangeIncludes iibount:BountyTask ;
-    skos:editorialNote "No schema:domainIncludes is asserted: a deliverable's class is its task's iibount:requiredDeliverableType, which the standards define. A deliverable is addressed beneath its task as <task>/deliverables/<submissionNumber>." .
+    skos:editorialNote "No schema:domainIncludes is asserted: a deliverable's class is the action's iiplat:expectedOutputType, which the standards define. A deliverable is addressed beneath its task as <task>/deliverables/<submissionNumber>." .
 
 iibount:actionRequestType a rdf:Property ;
     rdfs:label "actionRequestType" ;
