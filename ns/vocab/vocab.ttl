@@ -135,7 +135,7 @@ iiplat:Workflow a rdfs:Class ;
 
 iiplat:WorkflowStep a rdfs:Class ;
     rdfs:label "WorkflowStep" ;
-    skos:definition "A single action, process or procedure of a workflow. Note that some workflows are modular and that a specific step can therefore appear in multiple workflows. A step says what must be done for the subject by the actions it requires (iiplat:requiresAction), or by the corpus it produces (iiplat:producesCorpus), whose actions are then derived; what it demands of the agent follows from those actions, plus any rules of its own (iiplat:hasReputationRule)." .
+    skos:definition "A single action, process or procedure of a workflow. Note that some workflows are modular and that a specific step can therefore appear in multiple workflows. A step says what must be done for the subject by the actions it requires (iiplat:requiresAction), or else by the corpus it produces (iiplat:producesCorpus), whose actions are then derived — one of the two, never both; what it demands of the agent follows from those actions, plus any rules of its own (iiplat:hasReputationRule)." .
 
 iiplat:hasWorkflowStep a rdf:Property ;
     rdfs:label "hasWorkflowStep" ;
@@ -260,10 +260,10 @@ iiplat:answerType a rdf:Property ;
 
 iiplat:producesCorpus a rdf:Property ;
     rdfs:label "producesCorpus" ;
-    skos:definition "The information corpus a workflow step produces: the information the step's actor records for the subject while the step is open, and whose completeness the step's completion test rests on (but is not necessarily identical to). A step that names a corpus and no action under iiplat:requiresAction requires, by derivation, every information action whose output property — the iiplat:forProperty of an iiplat:ProvideValue, the iiplat:reviewPredicate of an iiplat:ReviewValue — is a member of the corpus; naming the corpus is the convenience, the actions are what is required." ;
+    skos:definition "The information corpus a workflow step produces: the information the step's actor records for the subject while the step is open, and whose completeness the step's completion test rests on (but is not necessarily identical to). A step that names a corpus (and so no action under iiplat:requiresAction — a step names one or the other, never both) requires, by derivation, every information action whose output property — the iiplat:forProperty of an iiplat:ProvideValue, the iiplat:reviewPredicate of an iiplat:ReviewValue — is a member of the corpus; naming the corpus is the convenience, the actions are what is required." ;
     schema:domainIncludes iiplat:WorkflowStep ;
     schema:rangeIncludes iiplat:InformationCorpus ;
-    skos:editorialNote "The derivation was decided 2026-12-04 with iiplat:requiresAction (BE TS-0003 \"Bounty-anchored steps\"). A step names at least one of the two." .
+    skos:editorialNote "The derivation was decided 2026-12-04 with iiplat:requiresAction (BE TS-0003 \"Bounty-anchored steps\"). A step names exactly one of the two." .
 
 iiplat:requiresAction a rdf:Property ;
     rdfs:label "requiresAction" ;
