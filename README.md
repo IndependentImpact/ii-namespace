@@ -37,7 +37,7 @@ One SKOS concept scheme per file: the controlled enumerations that constrain val
 
 ### `ns/alignments/` — mappings to external vocabularies
 
-`skos:exactMatch` / `owl:equivalentProperty` alignments between platform terms and external vocabularies (e.g. config concepts → SDG SKOS vocabulary). Exists so mappings are not scattered into the vocabularies themselves.
+`owl:equivalentClass` / `owl:equivalentProperty` alignments between platform terms and external vocabularies, `skos:exactMatch`/`skos:closeMatch` for concepts only (e.g. config concepts → SDG SKOS vocabulary); a class or property with no exact counterpart gets `rdfs:seeAlso` and a note, never a SKOS mapping. Exists so mappings are not scattered into the vocabularies themselves.
 
 ### `reference`
 
@@ -47,6 +47,10 @@ The JSON-LD currently served at `https://independentimpact.org/ns/` predates thi
 
 - Standard-specific extensions and SHACL — owned per-standard and hosted outside this repo (BE ts-0009; ownership model under amendment in BE #91)
 - Instance data of any kind — lives in Fluree, arrives via HCS
+
+## License
+
+Apache-2.0 ([`LICENSE`](LICENSE)), as the Bhash Core Ontology is licensed (Nova Institute NPC) — decided 2026-11-15, file added 2026-12-06. Every artefact under `ns/` declares it with `dcterms:license <https://www.apache.org/licenses/LICENSE-2.0>`, the IRI ii-backend's bootstrap catalog records for II's own artefacts.
 
 ## Related
 

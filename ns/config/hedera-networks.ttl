@@ -2,6 +2,7 @@
 @prefix dcterms: <http://purl.org/dc/terms/> .
 
 <https://independentimpact.org/ns/config/hedera-networks> a skos:ConceptScheme ;
+    dcterms:license <https://www.apache.org/licenses/LICENSE-2.0> ;
     dcterms:title "Hedera network names" ;
     dcterms:description "Names of Hedera networks, from the legacy hed:HederaNetworkNameShape enumeration. Review question (issues #6/#7): these may better be modelled as hgo:Network individuals than as a concept scheme (see ns/alignments/hed-hashgraph.ttl)." ;
     skos:hasTopConcept <https://independentimpact.org/ns/config/hedera-networks#mainnet> , <https://independentimpact.org/ns/config/hedera-networks#testnet> , <https://independentimpact.org/ns/config/hedera-networks#previewnet> .

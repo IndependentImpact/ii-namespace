@@ -34,7 +34,7 @@ _Avoid_: lookup table, code list
 The literal string legacy data used for an enumerated value (e.g. `EDDSA_SIGNATURE`), carried on a concept as `skos:notation`.
 
 **Alignment**:
-A mapping (`skos:exactMatch`, `skos:closeMatch`, `owl:equivalentProperty`) between a platform or legacy term and an external vocabulary, kept in `ns/alignments/` so mappings never scatter into the vocabularies themselves.
+A mapping (`owl:equivalentClass` between classes, `owl:equivalentProperty` between properties, `skos:exactMatch`/`skos:closeMatch` between concepts only; a class or property with no exact counterpart gets `rdfs:seeAlso` and a note) between a platform or legacy term and an external vocabulary, kept in `ns/alignments/` so mappings never scatter into the vocabularies themselves.
 
 **Bootstrap catalog**:
 The DCAT/VANN catalog the backend loads at bootstrap, listing the platform's semantic artifacts. It lives in ii-backend (`assets/storage-service/`), not here; this repo's public external-ontology registry is being rebuilt separately (#21).

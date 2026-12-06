@@ -2,6 +2,7 @@
 @prefix dcterms: <http://purl.org/dc/terms/> .
 
 <https://independentimpact.org/ns/config/agent-types> a skos:ConceptScheme ;
+    dcterms:license <https://www.apache.org/licenses/LICENSE-2.0> ;
     dcterms:title "II aiao:Agent types" ;
     dcterms:description "Types of aiao:Agents: the values of iiplat:agentType." ;
     skos:hasTopConcept <https://independentimpact.org/ns/config/agent-types#NATURAL_PERSON> , <https://independentimpact.org/ns/config/agent-types#LEGAL_PERSON> .
@@ -10,7 +11,7 @@
     skos:inScheme <https://independentimpact.org/ns/config/agent-types> ;
     skos:topConceptOf <https://independentimpact.org/ns/config/agent-types> ;
     skos:notation "NATURAL_PERSON" ;
-    skos:prefLabel "`Natural person`"@en ;
+    skos:prefLabel "Natural person"@en ;
     skos:definition "A living human being recognised by law as having individual rights and responsibilities." .
 
 <https://independentimpact.org/ns/config/agent-types#LEGAL_PERSON> a skos:Concept ;

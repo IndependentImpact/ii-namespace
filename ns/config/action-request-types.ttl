@@ -2,6 +2,7 @@
 @prefix dcterms: <http://purl.org/dc/terms/> .
 
 <https://independentimpact.org/ns/config/action-request-types> a skos:ConceptScheme ;
+    dcterms:license <https://www.apache.org/licenses/LICENSE-2.0> ;
     dcterms:title "II bounty action request types" ;
     dcterms:description "Types of action request on a bounty task: the values of iibount:actionRequestType (ii-backend TS-0001 \"Submissions by reference\")." ;
     skos:hasTopConcept <https://independentimpact.org/ns/config/action-request-types#CLARIFICATION> , <https://independentimpact.org/ns/config/action-request-types#CORRECTION> .

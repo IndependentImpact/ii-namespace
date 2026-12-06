@@ -2,6 +2,7 @@
 @prefix dcterms: <http://purl.org/dc/terms/> .
 
 <https://independentimpact.org/ns/config/technology-measure-types> a skos:ConceptScheme ;
+    dcterms:license <https://www.apache.org/licenses/LICENSE-2.0> ;
     dcterms:title "II technology and measure types" ;
     dcterms:description "Subtypes of technology or measure implemented by a project or activity. Values of iiplat:techMeasType (legacy shape: techMeasTypeShape)." ;
     skos:hasTopConcept <https://independentimpact.org/ns/config/technology-measure-types#FACILITY> , <https://independentimpact.org/ns/config/technology-measure-types#SYSTEM> , <https://independentimpact.org/ns/config/technology-measure-types#EQUIPMENT> , <https://independentimpact.org/ns/config/technology-measure-types#OTHER> .

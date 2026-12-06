@@ -2,6 +2,7 @@
 @prefix dcterms: <http://purl.org/dc/terms/> .
 
 <https://independentimpact.org/ns/config/bounty-seat-exclusions> a skos:ConceptScheme ;
+    dcterms:license <https://www.apache.org/licenses/LICENSE-2.0> ;
     dcterms:title "II bounty seat exclusions" ;
     dcterms:description "Classes of agent a bounty seat excludes from claiming it, whatever their reputation: the values of iibount:seatExclusion (ii-backend TS-0001). A seat may carry several." ;
     skos:hasTopConcept <https://independentimpact.org/ns/config/bounty-seat-exclusions#WORKFLOW_SUBJECT_AUTHOR> , <https://independentimpact.org/ns/config/bounty-seat-exclusions#BOUNTY_OWNER> .
