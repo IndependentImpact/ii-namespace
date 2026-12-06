@@ -56,14 +56,14 @@ iiplat:AgentLicense a owl:Class ;
 iiplat:licenseNumber a owl:DatatypeProperty ;
     rdfs:label "license number"@en ;
     skos:definition "A unique string identifier for an Independent Impact Agent License." ;
-    schema:domainIncludes iiplat:AgentLicense ;
-    schema:rangeIncludes xsd:string .
+    rdfs:domain iiplat:AgentLicense ;
+    rdfs:range xsd:string .
 
 iiplat:hasVerifiableCredential a owl:ObjectProperty ;
     rdfs:label "has verifiable credential"@en ;
     skos:definition "A verifiable credential document held by an entity (e.g., by a user or an activity)." ;
     schema:domainIncludes aiao:Activity , aiao:Project ;
-    schema:rangeIncludes vcdm:VerifiableCredential ;
+    rdfs:range vcdm:VerifiableCredential ;
     skos:editorialNote "Legacy source labelled this property 'hasAgentLicense' (copy-paste error); label corrected during carry-forward." .
 
 iiplat:agentType a owl:ObjectProperty ;
@@ -80,8 +80,8 @@ iiplat:agentType a owl:ObjectProperty ;
 iiplat:resourceHederaMessageId a owl:ObjectProperty ;
     rdfs:label "resource Hedera message ID"@en ;
     skos:definition "The ID of the Hedera consensus message that recorded the moment of publication, listing or receipt (by the II platform) of the resource in question." ;
-    schema:domainIncludes dcterms:Resource ;
-    schema:rangeIncludes hgo:TopicMessage ;
+    rdfs:domain dcterms:Resource ;
+    rdfs:range hgo:TopicMessage ;
     skos:editorialNote "Re-ranged from the legacy string-class hed:HederaMessageId to hgo:TopicMessage (issue #6, see ns/alignments/hed-hashgraph.ttl). Settled 2026-08-10: Bhash #65 made hgo:hasConsensusTimestamp a native <seconds>.<nanoseconds> string, so the message entity is keyed by exactly the string the legacy class held." .
 
 iiplat:resourceIpfsUri a owl:DatatypeProperty ;
@@ -94,14 +94,14 @@ iiplat:resourceIpfsUri a owl:DatatypeProperty ;
 iiplat:documentSchema a owl:ObjectProperty ;
     rdfs:label "document schema"@en ;
     skos:definition "A schema specifying the format and structure that a document must adhere to." ;
-    schema:domainIncludes data:Document ;
-    schema:rangeIncludes iiplat:DocumentSchema .
+    rdfs:domain data:Document ;
+    rdfs:range iiplat:DocumentSchema .
 
 iiplat:isEncrypted a owl:DatatypeProperty ;
     rdfs:label "is encrypted"@en ;
     skos:definition "Indicates whether the content of a resource is encrypted." ;
-    schema:domainIncludes dcterms:Resource ;
-    schema:rangeIncludes xsd:boolean .
+    rdfs:domain dcterms:Resource ;
+    rdfs:range xsd:boolean .
 
 iiplat:authProof a owl:ObjectProperty ;
     rdfs:label "authenticity proof"@en ;
@@ -117,9 +117,9 @@ iiplat:DocumentSchema a owl:Class ;
 
 iiplat:isReviewOf a owl:ObjectProperty ;
     rdfs:label "is review of"@en ;
-    rdfs:comment "Identifies a document as a review of another document." ;
-    schema:domainIncludes data:Document ;
-    schema:rangeIncludes data:Document .
+    skos:definition "Relates a review to the thing it reviews: the subject is the review, and the value is the thing reviewed." ;
+    rdfs:domain iiplat:Review ;
+    schema:rangeIncludes rdfs:Resource .
 
 ## ---------------------------------------------------------------------------
 ## Workflows
@@ -137,7 +137,7 @@ iiplat:WorkflowStep a owl:Class ;
 iiplat:hasWorkflowStep a owl:ObjectProperty ;
     rdfs:label "has workflow step"@en ;
     skos:definition "An ordered list of one or more steps making up the workflow. Ordered in presentation order." ;
-    rdfs:domain iiplat:Workflow ;
+    schema:domainIncludes iiplat:Workflow ;
     schema:rangeIncludes iiplat:WorkflowStep .
 
 iiplat:SparqlAskQuery a owl:Class ;
@@ -208,6 +208,13 @@ iiplat:workflowSubject a owl:ObjectProperty ;
     schema:rangeIncludes owl:Thing ;
     skos:editorialNote "On a bounty it is given together with iibount:forWorkflowStep, never alone, and is added by II at the template's instantiation rather than written by the bounty's author (BE TS-0001 \"Bounty templates\"). BE TS-0013 §13 uses the same term for the subject of any workflow artefact." .
 
+iiplat:workflowRun a owl:ObjectProperty ;
+    rdfs:label "workflow run"@en ;
+    skos:definition "Identifies the workflow run a bounty was instantiated for, by the run's IRI (ii:<run-uuid>). A run is the Workflow Handler's execution of one workflow for one subject, begun when the subject's author starts the workflow; everything the run records is written to the run's Fluree branch, wf-run-<run-uuid>, and reaches main only when the run completes, so the run named on a bounty is how the bounty's participants find the branch on which its deliverables, action requests and responses are published (BE TS-0003 \"Workflow Runs and Fluree Branches\"). On a bounty it is given together with iibount:forWorkflowStep and iiplat:workflowSubject, never alone." ;
+    rdfs:domain iibount:Bounty ;
+    schema:rangeIncludes rdfs:Resource ;
+    skos:editorialNote "Added by II at the template's instantiation, never written by the bounty's author (BE TS-0001 \"Workflow-step bounties\"); a template or a definition carrying it is refused. In use on bounty nodes since 2026-10-23, declared here 2026-12-06. The range is open because a run has no node yet — for the Prototype a run lives in the Workflow Handler's database alone; when II records runs in Fluree as iiplat:WorkflowRun nodes (BE TS-0003 \"Open Items\"), that class becomes the range and the IRIs already written resolve to those nodes." .
+
 ## ---------------------------------------------------------------------------
 ## Information corpora and questions
 ##
@@ -259,14 +266,14 @@ iiplat:producesCorpus a owl:ObjectProperty ;
     rdfs:label "produces corpus"@en ;
     skos:definition "The information corpus a workflow step produces: the information the step's actor records for the subject while the step is open, and whose completeness the step's completion test rests on (but is not necessarily identical to). A step that names a corpus (and so no action under iiplat:requiresAction — a step names one or the other, never both) requires, by derivation, every information action whose output property — the iiplat:forProperty of an iiplat:ProvideValue, the iiplat:reviewPredicate of an iiplat:ReviewValue — is a member of the corpus; naming the corpus is the convenience, the actions are what is required." ;
     rdfs:domain iiplat:WorkflowStep ;
-    schema:rangeIncludes iiplat:InformationCorpus ;
+    rdfs:range iiplat:InformationCorpus ;
     skos:editorialNote "The derivation was decided 2026-12-04 with iiplat:requiresAction (BE TS-0003 \"Bounty-anchored steps\"). A step names exactly one of the two." .
 
 iiplat:requiresAction a owl:ObjectProperty ;
     rdfs:label "requires action"@en ;
     skos:definition "An action (iiplat:Action) that must be performed, for the subject, for a workflow step to be completed — typically an information action of the standard the workflow targets: an iiplat:ProvideValue for each property that the step's actor must supply, or an iiplat:ReviewValue for each statement that the step must review. A step names one or more actions, or names the corpus whose actions it requires (iiplat:producesCorpus) - but not both. What performing a required action demands of the agent — the reputation requirements — the step inherits from the actions it names, and from every action that a review-value action names under iiplat:motivateWith; a step may add its own reputation requirements to them (via iiplat:hasReputationRule on the step), but may never relax them." ;
     rdfs:domain iiplat:WorkflowStep ;
-    schema:rangeIncludes iiplat:Action ;
+    rdfs:range iiplat:Action ;
     skos:editorialNote "Added 2026-12-04. The range is iiplat:Action rather than the two information actions so that actions of other kinds, as II or a standard comes to define them, can be required by a step without a new predicate. II defines no actions of its own yet; a step's actions are a standard's. On a bounty-anchored step the actions are what the step's bounty tasks name (iibount:taskAction), one task per action and subject." .
 
 iiplat:measurand a owl:ObjectProperty ;
@@ -405,7 +412,7 @@ iiplat:shapesGraph a owl:ObjectProperty ;
     rdfs:label "shapes graph"@en ;
     owl:deprecated true ;
     skos:definition "Retired. The IRI of the named graph in II's Fluree ledger that held the SHACL well-formedness shapes that II maintained for the standard, selected per transaction from that graph. Superseded on 2026-11-23 by iiplat:hasNamespace: a standard's shapes live in the graph of the namespace that declares them (BE ADR-0005 \"Revision: Shapes Live in Their Namespace's Graph\"; BE TS-0030 \"Graph Layout\"), and the per-standard and per-workflow shapes graphs are retired. The tests of a workflow (the nodes named under iiplat:applicabilityTest, iiplat:readinessTest and iiplat:completionTest) likewise live in the graphs of the namespaces that declare them; between 2026-11-11 and 2026-11-23 they lived in a named graph of the workflow's own, and before that in the graph of the workflow's standard." ;
-    schema:domainIncludes iiplat:Standard ;
+    rdfs:domain iiplat:Standard ;
     schema:rangeIncludes rdfs:Resource ;
     skos:editorialNote "Retired 2026-11-23 in favour of iiplat:hasNamespace. Kept, deprecated, so that records written under it remain interpretable; no platform component reads or writes it." .
 
@@ -421,8 +428,8 @@ iiplat:shapesGraph a owl:ObjectProperty ;
 iiplat:namespaceKind a owl:ObjectProperty ;
     rdfs:label "namespace kind"@en ;
     skos:definition "The kind of a catalogued namespace: a term namespace (iiplat:TermNamespace, the default where unsaid) defines terms — classes, properties, concepts, shapes — and is loaded into a graph of its own; an instance namespace (iiplat:InstanceNamespace) names things rather than defining terms — II's own entities, Hedera resources, DIDs — and is catalogued so that the platform's resolution check knows it and its rule (iiplat:resolutionRule), with nothing to load (BE TS-0030 \"Catalog Annotations\")." ;
-    schema:domainIncludes dcat:Dataset ;
-    schema:rangeIncludes iiplat:NamespaceKind .
+    rdfs:domain dcat:Dataset ;
+    rdfs:range iiplat:NamespaceKind .
 
 iiplat:NamespaceKind a owl:Class ;
     rdfs:label "Namespace kind"@en ;
@@ -439,8 +446,8 @@ iiplat:InstanceNamespace a iiplat:NamespaceKind , owl:NamedIndividual ;
 iiplat:resolutionRule a owl:ObjectProperty ;
     rdfs:label "resolution rule"@en ;
     skos:definition "The rule by which an IRI under an instance namespace resolves on the Independent Impact platform: iiplat:LedgerNode — the ledger holds a node under the IRI; iiplat:HashgraphResource — the IRI matches the Hashgraph Ontology's canonical resource pattern on the deployment's network; iiplat:DidResolver — the IRI is a well-formed DID (BE TS-0030 \"Resolution on the Publication Path\")." ;
-    schema:domainIncludes dcat:Dataset ;
-    schema:rangeIncludes iiplat:ResolutionRule .
+    rdfs:domain dcat:Dataset ;
+    rdfs:range iiplat:ResolutionRule .
 
 iiplat:ResolutionRule a owl:Class ;
     rdfs:label "Resolution rule"@en ;
@@ -461,14 +468,14 @@ iiplat:DidResolver a iiplat:ResolutionRule , owl:NamedIndividual ;
 iiplat:openWorld a owl:DatatypeProperty ;
     rdfs:label "open-world"@en ;
     skos:definition "True of a term namespace whose artefact does not enumerate its terms, so that an IRI under it resolves once the namespace is known rather than by being defined in its graph (BE TS-0030 \"Catalog Annotations\"). False where unsaid." ;
-    schema:domainIncludes dcat:Dataset ;
-    schema:rangeIncludes xsd:boolean .
+    rdfs:domain dcat:Dataset ;
+    rdfs:range xsd:boolean .
 
 iiplat:writeMode a owl:ObjectProperty ;
     rdfs:label "write mode"@en ;
     skos:definition "How a term namespace's content reaches II's ledger, one of two ways and never both: iiplat:Imported — the content is the catalogued artefact's, loaded from its pinned distribution by the bootstrapper or the namespace maintainer, and nothing a publication brings is written into it; iiplat:LedgerAuthored — the namespace has no artefact to load, and its content is the definitions that publications bring (a standard's shapes, a workflow's tests), written into its graph by the platform under the namespace's authority (iiplat:namespaceAuthority). Imported where unsaid (BE TS-0030 \"Namespace Authority\")." ;
-    schema:domainIncludes dcat:Dataset ;
-    schema:rangeIncludes iiplat:WriteMode .
+    rdfs:domain dcat:Dataset ;
+    rdfs:range iiplat:WriteMode .
 
 iiplat:WriteMode a owl:Class ;
     rdfs:label "Write mode"@en ;
@@ -485,7 +492,7 @@ iiplat:LedgerAuthored a iiplat:WriteMode , owl:NamedIndividual ;
 iiplat:namespaceAuthority a owl:ObjectProperty ;
     rdfs:label "namespace authority"@en ;
     skos:definition "Identifies an agent, by DID, that holds authority over a ledger-authored namespace: a publication defines a node under the namespace only if it is signed by one of the namespace's authorities, and a node so defined is revised only by its author (dcterms:creator). A namespace names one or more authorities; its responsible agent is named by dcterms:publisher (BE TS-0030 \"Namespace Authority\")." ;
-    schema:domainIncludes dcat:Dataset ;
+    rdfs:domain dcat:Dataset ;
     schema:rangeIncludes rdfs:Resource ;
     skos:editorialNote "TEMPORARY (2026-11-23). A DID list on a catalogue entry is a Prototype expedient for establishing who may write under a namespace. It is to be replaced by a proper agent delegation mechanism — an agent delegating, revocably and on record, the right to write under its namespaces to the agents it chooses — in the MVE at the latest (BE TS-0030 \"Open Items\"; BE ROADMAP M3 #12). This property is then retired." .
 
@@ -497,7 +504,7 @@ iiplat:isSubjectOfHcsTopic a owl:ObjectProperty ;
     rdfs:label "is subject of HCS topic"@en ;
     skos:definition "Identifies a Hedera Consensus Service (HCS) topic which the current entity is a/the subject of." ;
     schema:domainIncludes aiao:Agent , aiao:Project , aiao:Activity , meth:Methodology , iiplat:Standard ;
-    schema:rangeIncludes hgo:ConsensusTopic ;
+    rdfs:range hgo:ConsensusTopic ;
     skos:editorialNote "Defined by #40 (2026-08-13) as the direct entity→topic predicate replacing the removed EntityXhederaTopicLink cluster; the predicate is needed now (BE ts-0016 Flow B (g)). Deliberately not a reuse of hgo:hasTopic (domain hgo:ConsensusService — service-side management) nor of hgo:controlsTopic/isTopicOf (Bhash#70, PR Bhash#71; hard rdfs:domain hgo:Actor — key control, which under ts-0016 custody rests with II, not the entity): this term asserts aboutness — the entity is the topic's subject. It therefore coexists with the Bhash terms rather than being superseded by them; the eventual record is an rdfs:seeAlso with a note in ns/alignments/ (never rdfs:subPropertyOf, which would propagate the hgo:Actor domain entailment), once #41 pins the hgo: version. The domain is the non-constraining schema:domainIncludes union carried from the legacy class's 'user, project, methodology, etc.' and is extensible without breaking existing data. A topic's class and purpose live on the topic subject, not here (BE ADR-0010/0021); ts-0017's topic_class enumeration (II_SPECIFIC | DID) is tracked as #42." .
 
 # Topic registration. The Topic Administration Service announces every II
@@ -509,26 +516,26 @@ iiplat:isSubjectOfHcsTopic a owl:ObjectProperty ;
 iiplat:topicClass a owl:DatatypeProperty ;
     rdfs:label "topic class"@en ;
     skos:definition "The class of an II platform HCS topic — an II-specific topic or a DID topic — which determines the key structure the topic is created with (BE ADR-0019)." ;
-    schema:domainIncludes hgo:ConsensusTopic ;
-    schema:rangeIncludes xsd:string ;
+    rdfs:domain hgo:ConsensusTopic ;
+    rdfs:range xsd:string ;
     skos:editorialNote "Values are the wire strings II_SPECIFIC and DID (BE TS-0017 topic_class); whether they become a config scheme is tracked as #42." .
 
 iiplat:hcsTopicPurpose a owl:DatatypeProperty ;
     rdfs:label "HCS topic purpose"@en ;
     skos:definition "A human-readable statement of the functional purpose of an II platform HCS topic, such as \"Account registry of the Independent Impact platform.\"" ;
-    schema:domainIncludes hgo:ConsensusTopic ;
-    schema:rangeIncludes xsd:string .
+    rdfs:domain hgo:ConsensusTopic ;
+    rdfs:range xsd:string .
 
 iiplat:ledger a owl:DatatypeProperty ;
     rdfs:label "ledger"@en ;
     skos:definition "The name of the Fluree ledger to which an II platform HCS topic belongs, e.g. \"ii-main\": the ledger name alone, not an address." ;
-    schema:domainIncludes hgo:ConsensusTopic ;
-    schema:rangeIncludes xsd:string .
+    rdfs:domain hgo:ConsensusTopic ;
+    rdfs:range xsd:string .
 
 iiplat:entity a owl:ObjectProperty ;
     rdfs:label "entity"@en ;
     skos:definition "Identifies the II entity to which an II platform HCS topic belongs. Absent for a system topic, such as the Topic Registry Topic itself, which belongs to no entity." ;
-    schema:domainIncludes hgo:ConsensusTopic ;
+    rdfs:domain hgo:ConsensusTopic ;
     schema:rangeIncludes owl:Thing ;
     skos:editorialNote "Points from the topic to its entity, as announced by the Topic Administration Service; iiplat:isSubjectOfHcsTopic points from the entity to its topic, and is asserted in the entity's own record." .
 
@@ -539,28 +546,28 @@ iiplat:entity a owl:ObjectProperty ;
 iiplat:dateCreated a owl:DatatypeProperty ;
     rdfs:label "date created"@en ;
     skos:definition "The timestamp at which a project was created on the Independent Impact platform." ;
-    schema:domainIncludes aiao:Project ;
-    schema:rangeIncludes xsd:dateTime ;
+    rdfs:domain aiao:Project ;
+    rdfs:range xsd:dateTime ;
     skos:editorialNote "Carry-forward review: possibly duplicates dcterms:created / schema:dateCreated. Strengthened by #12 audit (2026-08-10): BE ADR-0021 makes the creation message's consensus timestamp the only authoritative creation time, read never stored." .
 
 iiplat:title a owl:DatatypeProperty ;
     rdfs:label "title"@en ;
     skos:definition "A human-friendly title for an activity or project." ;
     schema:domainIncludes aiao:Activity , aiao:Project ;
-    schema:rangeIncludes xsd:string ;
+    rdfs:range xsd:string ;
     skos:editorialNote "Prune-rescued (#12 audit, 2026-08-10): live consumers in ii-test-standard (test fixtures, contribution-design shapes) — renaming or removing now breaks CCTS. The dcterms:title/schema:name duplication stands but is no longer freely resolvable." .
 
 iiplat:purpose a owl:ObjectProperty ;
     rdfs:label "purpose"@en ;
     skos:definition "The purpose of a project or an activity." ;
     schema:domainIncludes aiao:Activity , aiao:Project ;
-    schema:rangeIncludes aiao:Control .
+    rdfs:range aiao:Control .
 
 iiplat:locationShapefile a owl:ObjectProperty ;
     rdfs:label "location shapefile"@en ;
     skos:definition "The shapefile for a physical location of a project or an activity." ;
     schema:domainIncludes aiao:Activity , aiao:Project ;
-    schema:rangeIncludes dcterms:Resource .
+    rdfs:range dcterms:Resource .
 
 iiplat:TechnologyOrMeasure a owl:Class ;
     rdfs:label "Technology or measure"@en ;
@@ -578,20 +585,20 @@ iiplat:technologyOrMeasure a owl:ObjectProperty ;
     rdfs:label "technology or measure"@en ;
     skos:definition "The technology or measures to be implemented or employed by a project or an activity." ;
     schema:domainIncludes aiao:Activity , aiao:Project ;
-    schema:rangeIncludes iiplat:TechnologyOrMeasure .
+    rdfs:range iiplat:TechnologyOrMeasure .
 
 iiplat:projectHistory a owl:DatatypeProperty ;
     rdfs:label "project history"@en ;
     skos:definition "The history of the project and its activities." ;
-    schema:domainIncludes aiao:Project ;
-    schema:rangeIncludes xsd:string ;
+    rdfs:domain aiao:Project ;
+    rdfs:range xsd:string ;
     skos:editorialNote "Carry-forward review (#12 audit, 2026-08-10): no referent in any BE spec and no consumer found in the estate." .
 
 iiplat:monitoringReport a owl:ObjectProperty ;
     rdfs:label "monitoring report"@en ;
     skos:definition "A monitoring report for a project or an activity." ;
     schema:domainIncludes aiao:Activity , aiao:Project ;
-    schema:rangeIncludes data:Document .
+    rdfs:range data:Document .
 
 iiplat:appliesMethodology a owl:ObjectProperty ;
     rdfs:label "applies methodology"@en ;
@@ -608,20 +615,20 @@ iiplat:additionalInfo a owl:DatatypeProperty ;
     rdfs:label "additional information"@en ;
     skos:definition "Any additional information about a thing." ;
     schema:domainIncludes owl:Thing ;
-    schema:rangeIncludes xsd:string ;
+    rdfs:range xsd:string ;
     skos:editorialNote "Carry-forward review: very generic (domain owl:Thing); consider rdfs:comment or schema.org reuse." .
 
 iiplat:currentAgeInYears a owl:DatatypeProperty ;
     rdfs:label "current age in years"@en ;
     skos:definition "The age of a thing, given in years, at the time of reporting." ;
     schema:domainIncludes owl:Thing ;
-    schema:rangeIncludes xsd:decimal .
+    rdfs:range xsd:decimal .
 
 iiplat:estimatedLifespanInYears a owl:DatatypeProperty ;
     rdfs:label "estimated lifespan in years"@en ;
     skos:definition "The estimated lifespan of a thing, given in years." ;
     schema:domainIncludes owl:Thing ;
-    schema:rangeIncludes xsd:decimal .
+    rdfs:range xsd:decimal .
 
 ## ---------------------------------------------------------------------------
 ## Impacts and monitoring
@@ -652,21 +659,21 @@ iiplat:monitored a owl:ObjectProperty ;
 iiplat:notMonitoredJustification a owl:DatatypeProperty ;
     rdfs:label "not-monitored justification"@en ;
     skos:definition "Provides a justification for why an impact of a project or activity will not be monitored." ;
-    schema:domainIncludes impact:Impact ;
-    schema:rangeIncludes xsd:string .
+    rdfs:domain impact:Impact ;
+    rdfs:range xsd:string .
 
 iiplat:unitOfMeasure a owl:DatatypeProperty ;
     rdfs:label "unit of measure"@en ;
     skos:definition "A unit of measure." ;
-    schema:domainIncludes impact:Indicator ;
-    schema:rangeIncludes xsd:string ;
+    rdfs:domain impact:Indicator ;
+    rdfs:range xsd:string ;
     skos:editorialNote "Carry-forward review: domain is the Indicator Ontology's territory; possibly duplicates a term there or schema:unitText/QUDT." .
 
 iiplat:monitoringPeriod a owl:ObjectProperty ;
     rdfs:label "monitoring period"@en ;
     skos:definition "A monitoring period for an impact." ;
-    schema:domainIncludes impact:Impact ;
-    schema:rangeIncludes time:Interval .
+    rdfs:domain impact:Impact ;
+    rdfs:range time:Interval .
 
 iiplat:CreditingPeriod a owl:Class ;
     rdfs:label "Crediting period"@en ;
@@ -676,20 +683,20 @@ iiplat:CreditingPeriod a owl:Class ;
 iiplat:creditingPeriodIsRenewable a owl:DatatypeProperty ;
     rdfs:label "crediting period is renewable"@en ;
     skos:definition "Indicates whether a crediting period is renewable or not." ;
-    schema:domainIncludes iiplat:CreditingPeriod ;
-    schema:rangeIncludes xsd:boolean .
+    rdfs:domain iiplat:CreditingPeriod ;
+    rdfs:range xsd:boolean .
 
 iiplat:creditingPeriod a owl:ObjectProperty ;
     rdfs:label "crediting period"@en ;
     skos:definition "A crediting period for an impact. Must cover at least one monitoring period." ;
-    schema:domainIncludes impact:Impact ;
-    schema:rangeIncludes iiplat:CreditingPeriod .
+    rdfs:domain impact:Impact ;
+    rdfs:range iiplat:CreditingPeriod .
 
 iiplat:additionalityJustification a owl:DatatypeProperty ;
     rdfs:label "additionality justification"@en ;
     skos:definition "A justification for why an impact is considered additional." ;
-    schema:domainIncludes impact:Impact ;
-    schema:rangeIncludes xsd:string .
+    rdfs:domain impact:Impact ;
+    rdfs:range xsd:string .
 
 ## ---------------------------------------------------------------------------
 ## II system
@@ -698,28 +705,28 @@ iiplat:additionalityJustification a owl:DatatypeProperty ;
 iiplat:iiSystemComponent a owl:DatatypeProperty ;
     rdfs:label "II system component"@en ;
     skos:definition "The Independent Impact system component that a platform identity acts as, named by its component identifier from the closed registry in BE ts-0020. Carried by the did:key policy identities the Fluree bootstrapper registers, and the fact the ledger's write gate tests for: an identity holding a value is a named II component and may write; one holding none may not." ;
-    schema:rangeIncludes xsd:string ;
+    rdfs:range xsd:string ;
     skos:editorialNote "No schema:domainIncludes is asserted: the subject is a Fluree policy identity, for which no iiplat class exists, and the write gate tests only for the presence of a value rather than for the subject's type. Values are constrained by ts-0020 — lowercase ASCII letters, digits and internal hyphens, at most 64 characters — and by its closed registry. A SHACL shape enforcing both would take effect at commit, since ts-0024 exempts no graph from the platform shapes; none exists yet." .
 
 iiplat:FlureeLedgerBaseline a owl:Class ;
     rdfs:label "Fluree ledger baseline"@en ;
-    skos:editorialNote "II-internal. Defined here to reserve the name in the namespace." .
+    skos:editorialNote "II-internal. Defined here to reserve the name." .
 
 iiplat:PiiValue a owl:Class ;
     rdfs:label "PII value"@en ;
-    skos:editorialNote "II-internal. Defined here to reserve the name in the namespace." .
+    skos:editorialNote "II-internal. Defined here to reserve the name." .
 
 iiplat:viewedPiiValue a owl:ObjectProperty ;
     rdfs:label "viewed PII value"@en ;
-    schema:domainIncludes aiao:Agent ;
-    schema:rangeIncludes iiplat:PiiValue ;
-    skos:editorialNote "II-internal. Defined here to reserve the name in the namespace." .
+    rdfs:domain aiao:Agent ;
+    rdfs:range iiplat:PiiValue ;
+    skos:editorialNote "II-internal. Defined here to reserve the name." .
 
 iiplat:fCmdResultFlureeT a owl:DatatypeProperty ;
     rdfs:label "f:cmd result Fluree t"@en ;
     skos:definition "The Fluree t-value resulting from the execution of a Fluree command provided as 'f:cmd' in an Independent Impact CloudEvents message." ;
-    schema:domainIncludes hgo:TopicMessage ;
-    schema:rangeIncludes xsd:nonNegativeInteger .
+    rdfs:domain hgo:TopicMessage ;
+    rdfs:range xsd:nonNegativeInteger .
 
 iiplat:Standard a owl:Class ;
     rdfs:label "Standard"@en ;
@@ -758,7 +765,7 @@ iiplat:hasReputationAccount a owl:ObjectProperty ;
     rdfs:label "has reputation account"@en ;
     skos:definition "Identifies the Hedera account of an aiao:Agent dedicated to reputation tokens (and payments for DID operations)." ;
     rdfs:domain aiao:Agent ;
-    schema:rangeIncludes hgo:Account .
+    rdfs:range hgo:Account .
 
 ## ---------------------------------------------------------------------------
 ## Reputation domains
@@ -773,15 +780,15 @@ iiplat:ReputationDomain a owl:Class ;
 iiplat:domainScoreLowerBound a owl:DatatypeProperty ;
     rdfs:label "domain score lower bound"@en ;
     skos:definition "The lowest score an agent's reputation in the domain can hold, as the domain's standard sets it: an integer, in the domain's whole units. A Knowledge and Skills Reputation domain's lower bound is 0, reputation being a token balance; a Conduct Reputation domain's may be negative (BE TS-0006 \"Conduct Reputation\")." ;
-    schema:domainIncludes iiplat:ReputationDomain ;
-    schema:rangeIncludes xsd:integer ;
+    rdfs:domain iiplat:ReputationDomain ;
+    rdfs:range xsd:integer ;
     skos:editorialNote "Stated by the standard's author on the domain's node; how the platform enforces a bound — the Prototype's reputation contract mints a domain's token with infinite supply and reads no bound (BE TS-0006 \"Tokens\") — is the platform's to specify (ii-namespace#27)." .
 
 iiplat:domainScoreUpperBound a owl:DatatypeProperty ;
     rdfs:label "domain score upper bound"@en ;
     skos:definition "The highest score an agent's reputation in the domain can hold, as the domain's standard sets it: an integer, in the domain's whole units, not below the domain's lower bound." ;
-    schema:domainIncludes iiplat:ReputationDomain ;
-    schema:rangeIncludes xsd:integer ;
+    rdfs:domain iiplat:ReputationDomain ;
+    rdfs:range xsd:integer ;
     skos:editorialNote "Declared 2026-11-25 with iiplat:domainScoreLowerBound, which says the rest." .
 
 ## ---------------------------------------------------------------------------
@@ -803,15 +810,15 @@ iiplat:Event a owl:Class ;
 iiplat:triggersEventOnSuccess a owl:ObjectProperty ;
     rdfs:label "triggers event on success"@en ;
     skos:definition "Relates an action to an event that the action's success brings about — e.g., submitting a review triggers, on the review's acceptance, the event of that review having been accepted. An action may trigger any number of events on success, and an event may be triggered by any number of actions." ;
-    schema:domainIncludes iiplat:Action ;
-    schema:rangeIncludes iiplat:Event ;
+    rdfs:domain iiplat:Action ;
+    rdfs:range iiplat:Event ;
     skos:editorialNote "What counts as the action's success or failure is the scheme's to say, typically in the events' labels and definitions. Declared 2026-11-25 with iiplat:triggersEventOnFailure; the pair replaces the untyped skos:related an event carried toward its action." .
 
 iiplat:triggersEventOnFailure a owl:ObjectProperty ;
     rdfs:label "triggers event on failure"@en ;
     skos:definition "Relates an action to an event that the action's failure brings about — e.g., submitting a review triggers, on the review's rejection, the event of that review having been rejected. An action may trigger any number of events on failure, and an event may be triggered by any number of actions." ;
-    schema:domainIncludes iiplat:Action ;
-    schema:rangeIncludes iiplat:Event ;
+    rdfs:domain iiplat:Action ;
+    rdfs:range iiplat:Event ;
     skos:editorialNote "Declared 2026-11-25 with iiplat:triggersEventOnSuccess, which says the rest." .
 
 ## ---------------------------------------------------------------------------
@@ -828,13 +835,13 @@ iiplat:reputationDomain a owl:ObjectProperty ;
     rdfs:label "reputation domain"@en ;
     skos:definition "Identifies the domain to which a reputation rule applies. In the case of a reputation requirement, it identifies the domain in which an agent must hold the prescribed amount of reputation; in the case of a reputation adjustment rule, it identifies the domain that will be affected by the adjustment. Domains are specified in a reputation standard's own concept scheme, each an iiplat:ReputationDomain." ;
     rdfs:domain iiplat:ReputationRule ;
-    schema:rangeIncludes iiplat:ReputationDomain .
+    rdfs:range iiplat:ReputationDomain .
 
 iiplat:hasReputationRule a owl:ObjectProperty ;
     rdfs:label "has reputation rule"@en ;
     skos:definition "Relates an action or an event to one of the reputation rules it carries: a reputation requirement an agent must meet to perform the action, or a reputation adjustment the action or event brings about. An action or an event carries any number of rules, none included; a reputation requirement is carried by an action only, never by an event. On a workflow step (since 2026-12-04) it relates the step to a reputation requirement the step demands over and above those of the actions it requires (iiplat:requiresAction): a step's rule may only add — a higher minimum in a domain one of its actions already requires, or a requirement in a domain none of them does — and a step carries requirements only, never adjustments." ;
     schema:domainIncludes iiplat:Action , iiplat:Event , iiplat:WorkflowStep ;
-    schema:rangeIncludes iiplat:ReputationRule ;
+    rdfs:range iiplat:ReputationRule ;
     skos:editorialNote "A standard's rules are reached through the concepts of its scheme: ?concept skos:inScheme <standard> ; iiplat:hasReputationRule ?rule (BE TS-0006 \"The rule node\"). A step's rules are nested in the workflow's definition under the step, ii:<step-uuid>/rules/<ruleNumber>, since the workflow's author is not necessarily the standard's; the Workflow Handler refuses a step rule that does not add to its actions' (BE TS-0003, 422 step_rule_not_additive)." .
 
 ## ---------------------------------------------------------------------------
@@ -875,15 +882,15 @@ iiplat:reputationDelta a owl:DatatypeProperty ;
 iiplat:isReputationContractOf a owl:ObjectProperty ;
     rdfs:label "is reputation contract of"@en ;
     skos:definition "Relates a deployed reputation smart contract to the reputation standard whose rules it implements." ;
-    schema:domainIncludes hgo:SmartContract ;
+    rdfs:domain hgo:SmartContract ;
     schema:rangeIncludes iiplat:ExpertiseStandard , iiplat:ConductStandard ;
     skos:editorialNote "Asserted by II on the contract's node once it has verified the deployment, never by the standard's author. The ledger is the one record of which contract serves which standard: a standard that no contract points at is not yet deployed, and no bounty can name its rules (BE TS-0006 \"What II adds after deployment\")." .
 
 iiplat:isReputationTokenOf a owl:ObjectProperty ;
     rdfs:label "is reputation token of"@en ;
     skos:definition "Relates the Hedera fungible token that holds a reputation domain's reputation to that domain (an iiplat:ReputationDomain, a concept of its standard's scheme)." ;
-    schema:domainIncludes hgo:Token ;
-    schema:rangeIncludes iiplat:ReputationDomain ;
+    rdfs:domain hgo:Token ;
+    rdfs:range iiplat:ReputationDomain ;
     skos:editorialNote "Asserted by II on the token's node once the standard's contract, which creates the token, has been deployed and verified (BE TS-0006 \"What II adds after deployment\")." .
 
 iiplat:hasReputationRequirement a owl:ObjectProperty ;
