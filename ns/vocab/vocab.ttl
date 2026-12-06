@@ -115,11 +115,6 @@ iiplat:DocumentSchema a owl:Class ;
     skos:definition "A specification for the structure and data types of a document." ;
     rdfs:subClassOf dcterms:Resource , aiao:Control .
 
-iiplat:isReviewOf a owl:ObjectProperty ;
-    rdfs:label "is review of"@en ;
-    skos:definition "Relates a review to the thing it reviews: the subject is the review, and the value is the thing reviewed." ;
-    rdfs:domain iiplat:Review ;
-    schema:rangeIncludes rdfs:Resource .
 
 ## ---------------------------------------------------------------------------
 ## Workflows
@@ -307,7 +302,7 @@ iiplat:Review a owl:Class ;
     rdfs:label "Review"@en ;
     rdfs:subClassOf rdf:Statement ;
     skos:definition "A reviewer's assessment of one rdf:Statement or claimont:Claim against one review objective, recorded as a reified triple: its rdf:subject is the statement or claim reviewed; its rdf:predicate is the review predicate the governing standard mints for the objective (one such property per objective, a member of the standard's review corpus); its rdf:object is the outcome, a concept of the standard's scheme of outcomes for that objective, as the predicate's property shape constrains it. The review is motivated by the statements or claims the reviewer published in answering the review questions designated for the information under review (iiplat:motivation)." ;
-    skos:editorialNote "A node is typed with both iiplat:Review and rdf:Statement, explicitly, as the platform's validators apply no rdfs:subClassOf entailment. A review is recorded by a reviewer who is not the author of what it reviews, so it stays reified as recorded rather than being unwrapped onto the subject's entity by the Fluree projector (BE TS-0005 step 4); because it is pinned to the IRI of the statement it reviews, a fresh statement by the owner needs a fresh review. Not to be confused with the legacy iiplat:isReviewOf, which related one document to another." .
+    skos:editorialNote "A node is typed with both iiplat:Review and rdf:Statement, explicitly, as the platform's validators apply no rdfs:subClassOf entailment. A review is recorded by a reviewer who is not the author of what it reviews, so it stays reified as recorded rather than being unwrapped onto the subject's entity by the Fluree projector (BE TS-0005 step 4); because it is pinned to the IRI of the statement it reviews, a fresh statement by the owner needs a fresh review. The legacy iiplat:isReviewOf, which related one document to another, was removed 2026-12-06: a review names what it reviews as its rdf:subject, and a second predicate for it would be a second source of truth." .
 
 iiplat:motivation a owl:ObjectProperty ;
     rdfs:label "motivation"@en ;
