@@ -412,6 +412,12 @@ iiplat:shapesGraph a owl:ObjectProperty ;
     schema:rangeIncludes rdfs:Resource ;
     skos:editorialNote "Retired 2026-11-23 in favour of iiplat:hasNamespace. Kept, deprecated, so that records written under it remain interpretable; no platform component reads or writes it." .
 
+iiplat:represents a owl:ObjectProperty ;
+    rdfs:label "represents"@en ;
+    rdfs:domain iiplat:Standard ;
+    rdfs:range iiplat:Standard ;
+    rdfs:comment "The standard's own node — a skos:ConceptScheme in the standard's namespace, its domains, actions, events and rules skos:inScheme it — that this platform registration (an ii: entity) stands for. A registration names exactly one definition and defines nothing itself; a definition names no registration (ii-backend TS-0006 \"Reputation standards\", TS-0013 §11.1; decided 2026-12-08)."@en .
+
 ## ---------------------------------------------------------------------------
 ## Namespaces (BE TS-0030)
 ##
