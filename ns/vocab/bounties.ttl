@@ -6,7 +6,6 @@
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
 @prefix vann:    <http://purl.org/vocab/vann/> .
-@prefix vcdm:    <https://www.w3.org/ns/credentials/v2/> .
 @prefix aiao:    <https://w3id.org/aiao/> .
 @prefix impact:  <https://w3id.org/impactont/> .
 @prefix data:    <https://jellyfiiish.xyz/ns/> .

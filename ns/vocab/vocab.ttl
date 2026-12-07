@@ -7,7 +7,7 @@
 @prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
 @prefix vann:    <http://purl.org/vocab/vann/> .
 @prefix dcat:    <http://www.w3.org/ns/dcat#> .
-@prefix vcdm:    <https://www.w3.org/ns/credentials/v2/> .
+@prefix cred:    <https://www.w3.org/2018/credentials#> .
 @prefix aiao:    <https://w3id.org/aiao/> .
 @prefix claimont: <https://w3id.org/claimont/> .
 @prefix impact:  <https://w3id.org/impactont/> .
@@ -51,7 +51,8 @@
 iiplat:AgentLicense a owl:Class ;
     rdfs:label "Agent license"@en ;
     skos:definition "A license that allows a platform user to perform specialised actions on the Independent Impact platform." ;
-    rdfs:subClassOf vcdm:VerifiableCredential .
+    rdfs:subClassOf cred:VerifiableCredential ;
+    skos:editorialNote "Until 2026-12-07 the superclass was written vcdm:VerifiableCredential with vcdm: bound to https://www.w3.org/ns/credentials/v2/ — the Verifiable Credentials JSON-LD context document, not the term namespace — so it named an IRI that is not the VC class. cred: (https://www.w3.org/2018/credentials#) is the prefix the Verifiable Credentials Vocabulary v2.0 declares for itself; ii-backend catalogues it under that prefix." .
 
 iiplat:licenseNumber a owl:DatatypeProperty ;
     rdfs:label "license number"@en ;
@@ -63,7 +64,7 @@ iiplat:hasVerifiableCredential a owl:ObjectProperty ;
     rdfs:label "has verifiable credential"@en ;
     skos:definition "A verifiable credential document held by an entity (e.g., by a user or an activity)." ;
     schema:domainIncludes aiao:Activity , aiao:Project ;
-    rdfs:range vcdm:VerifiableCredential ;
+    rdfs:range cred:VerifiableCredential ;
     skos:editorialNote "Legacy source labelled this property 'hasAgentLicense' (copy-paste error); label corrected during carry-forward." .
 
 iiplat:agentType a owl:ObjectProperty ;
