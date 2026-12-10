@@ -2,6 +2,7 @@
 @prefix dcterms: <http://purl.org/dc/terms/> .
 
 <https://independentimpact.org/ns/config/bounty-types> a skos:ConceptScheme ;
+    dcterms:license <https://www.apache.org/licenses/LICENSE-2.0> ;
     dcterms:title "II bounty types" ;
     dcterms:description "Types of bounty: the values of iibount:bountyType. A bounty's type determines the rules it follows beyond those common to every bounty (ii-backend TS-0001 \"Bounty definition\"). The project/activity development bounty of TS-0001 is to be added once its rules are specified." ;
     skos:hasTopConcept <https://independentimpact.org/ns/config/bounty-types#REVIEW> , <https://independentimpact.org/ns/config/bounty-types#DISPUTE_ADJUDICATION> .

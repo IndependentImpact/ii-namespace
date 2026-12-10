@@ -6,7 +6,6 @@
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
 @prefix vann:    <http://purl.org/vocab/vann/> .
-@prefix vcdm:    <https://www.w3.org/ns/credentials/v2/> .
 @prefix aiao:    <https://w3id.org/aiao/> .
 @prefix impact:  <https://w3id.org/impactont/> .
 @prefix data:    <https://jellyfiiish.xyz/ns/> .
@@ -27,9 +26,14 @@
 # Some members are written by II alone, in its own record messages on the
 # bounty's topic, and never by the definition's author (BE TS-0001 "What II
 # records"): iibount:terminatedAt, iibount:taskOutcome,
-# iibount:submissionRecord and iibount:isBountyContractOf.
+# iibount:submissionRecord, iibount:isBountyContractOf and, on a claimed
+# seat, iibount:isHeldBy, iibount:holderReputationAccount,
+# iibount:holderRewardAccount and iibount:claimedAt.
 
 <https://independentimpact.org/ns/vocab/bounties/> a owl:Ontology ;
+    owl:versionInfo "0.1.0" ;
+    owl:versionIRI <https://independentimpact.org/ns/vocab/bounties/0.1.0/> ;
+    dcterms:license <https://www.apache.org/licenses/LICENSE-2.0> ;
     dcterms:title "II Bounty vocabulary" ;
     dcterms:description "Classes and properties for bounties on the Independent Impact Platform: their tasks, seats and rewards, and the phases they run through." ;
     dcterms:source <https://github.com/IndependentImpact/ii-namespace> ;
@@ -40,247 +44,328 @@
 ## Classes
 ## ---------------------------------------------------------------------------
 
-iibount:Bounty a rdfs:Class ;
-    rdfs:label "Bounty" ;
+iibount:Bounty a owl:Class ;
+    rdfs:label "Bounty"@en ;
     skos:definition "A reward (typically monetary) locked up in a smart contract that can be claimed by completing one or more specific tasks." ;
     rdfs:subClassOf aiao:Control .
 
-iibount:BountyTask a rdfs:Class ;
-    rdfs:label "BountyTask" ;
-    skos:definition "A unit of work within a bounty that requires exactly one deliverable, with the reputation requirements an agent must meet to perform it and the rewards paid for completing it." ;
-    rdfs:subClassOf owl:Thing .
+iibount:BountyTemplate a owl:Class ;
+    rdfs:label "Bounty template"@en ;
+    skos:definition "The bounty definition, with its run-specific members left open, from which II instantiates for each run of a workflow the bounty under which a bounty-anchored step's work is done. A template is a node of its workflow's definition, nested in the step that names it (iiplat:bountyTemplate), with its tasks and seats beneath it; it carries the bounty's phases as offsets from the instant of instantiation rather than as instants, no return account and no subject, and may carry the placeholders {{subject}} and {{subjectTitle}} in its titles and descriptions." ;
+    skos:editorialNote "Addressed beneath its step as ii:<step-uuid>/bounty-template, its tasks and seats as ii:<step-uuid>/bounty-template/tasks/<n> and /seats/<n>; the instantiation rebases every IRI under the template's onto the bounty's, ii:<bounty-uuid>, turns the offsets into instants, adds the creator's return account and the run's subject, and fills the placeholders (BE TS-0001 \"Bounty templates\"). Published with the workflow and revised with it; until 2026-11-25 a template was an IPFS object named by CID." .
 
-iibount:BountySeat a rdfs:Class ;
-    rdfs:label "BountySeat" ;
-    skos:definition "A position on a bounty's mission team that an agent claims. A seat is either an expert seat, to which one or more of the bounty's tasks are assigned and which delivers them, or a training seat, which mirrors one expert seat and through which an agent who does not yet meet that seat's tasks' reputation requirements submits training deliverables for them." ;
-    rdfs:subClassOf owl:Thing .
+iibount:BountyTask a owl:Class ;
+    rdfs:label "Bounty task"@en ;
+    skos:definition "A unit of work within a bounty: one action (iibount:taskAction) to be performed for one subject (iibount:taskSubject), requiring exactly one deliverable — the action's output — with the reputation requirements an agent must meet to perform it and the rewards paid for completing it." ;
+    skos:editorialNote "Since 2026-12-04 a task names an action, never a deliverable class or an information corpus: what the deliverable is, and the shape it is held to, follow from the action (iiplat:expectedOutputType, iiplat:outputValidityTest). A review of a corpus is therefore several tasks, one per statement reviewed, each with its own deliverable." .
 
-iibount:BountyReward a rdfs:Class ;
-    rdfs:label "BountyReward" ;
-    skos:definition "An amount of one digital asset — HBAR or a Hedera token, such as a reputation token — paid for completing a bounty task." ;
-    rdfs:subClassOf owl:Thing .
+iibount:BountySeat a owl:Class ;
+    rdfs:label "Bounty seat"@en ;
+    skos:definition "A position on a bounty's mission team that an agent claims. A seat is either an expert seat, to which one or more of the bounty's tasks are assigned and which delivers them, or a training seat, which mirrors one expert seat and through which an agent who does not yet meet that seat's tasks' reputation requirements submits training deliverables for them." .
 
-iibount:ActionRequest a rdfs:Class ;
-    rdfs:label "ActionRequest" ;
+iibount:BountyReward a owl:Class ;
+    rdfs:label "Bounty reward"@en ;
+    skos:definition "An amount of one digital asset — HBAR or a Hedera token, such as a reputation token — paid for completing a bounty task." .
+
+iibount:ActionRequest a owl:Class ;
+    rdfs:label "Action request"@en ;
     skos:definition "A request, by the holder of a bounty task's expert seat to the bounty's creator, for a clarification or a correction concerning the task, made during the bounty's mission phase." ;
-    rdfs:subClassOf owl:Thing ;
     skos:editorialNote "Addressed beneath its task as ii:<bounty-uuid>/tasks/<taskNumber>/action-requests/<requestNumber> (BE TS-0001 \"Submissions by reference\")." .
 
-iibount:ActionResponse a rdfs:Class ;
-    rdfs:label "ActionResponse" ;
+iibount:ActionResponse a owl:Class ;
+    rdfs:label "Action response"@en ;
     skos:definition "The bounty creator's response to an action request." ;
-    rdfs:subClassOf owl:Thing ;
     skos:editorialNote "Addressed beneath the request it answers as <request>/response, so a request has at most one response (BE TS-0001 \"Submissions by reference\")." .
 
 ## ---------------------------------------------------------------------------
 ## Bounty properties
 ## ---------------------------------------------------------------------------
 
-iibount:bountyType a rdf:Property ;
-    rdfs:label "bountyType" ;
+iibount:bountyType a owl:ObjectProperty ;
+    rdfs:label "bounty type"@en ;
     skos:definition "The type of a bounty, which determines the rules it follows beyond those common to every bounty." ;
-    schema:domainIncludes iibount:Bounty ;
-    schema:rangeIncludes skos:Concept ;
+    schema:domainIncludes iibount:Bounty , iibount:BountyTemplate ;
+    rdfs:range skos:Concept ;
     skos:editorialNote "Values are concepts of the config scheme <https://independentimpact.org/ns/config/bounty-types> (ns/config/bounty-types.ttl)." .
 
-iibount:teamAssemblyPhaseStart a rdf:Property ;
-    rdfs:label "teamAssemblyPhaseStart" ;
+iibount:teamAssemblyPhaseStart a owl:ObjectProperty ;
+    rdfs:label "team assembly phase start"@en ;
     skos:definition "The instant at which a bounty's team assembly phase starts: the first of its four consecutive phases, during which agents claim seats." ;
-    schema:domainIncludes iibount:Bounty ;
-    schema:rangeIncludes time:Instant .
+    rdfs:domain iibount:Bounty ;
+    rdfs:range time:Instant .
 
-iibount:missionPhaseStart a rdf:Property ;
-    rdfs:label "missionPhaseStart" ;
+iibount:missionPhaseStart a owl:ObjectProperty ;
+    rdfs:label "mission phase start"@en ;
     skos:definition "The instant at which a bounty's mission phase starts, during which seat holders perform their tasks and submit their deliverables. It is also the end of the team assembly phase." ;
-    schema:domainIncludes iibount:Bounty ;
-    schema:rangeIncludes time:Instant .
+    rdfs:domain iibount:Bounty ;
+    rdfs:range time:Instant .
 
-iibount:disputeLodgingPhaseStart a rdf:Property ;
-    rdfs:label "disputeLodgingPhaseStart" ;
+iibount:disputeLodgingPhaseStart a owl:ObjectProperty ;
+    rdfs:label "dispute lodging phase start"@en ;
     skos:definition "The instant at which a bounty's dispute lodging phase starts, during which the parties to the bounty may dispute submitted deliverables. It is also the end of the mission phase." ;
-    schema:domainIncludes iibount:Bounty ;
-    schema:rangeIncludes time:Instant .
+    rdfs:domain iibount:Bounty ;
+    rdfs:range time:Instant .
 
-iibount:disputeResolutionPhaseStart a rdf:Property ;
-    rdfs:label "disputeResolutionPhaseStart" ;
+iibount:disputeResolutionPhaseStart a owl:ObjectProperty ;
+    rdfs:label "dispute resolution phase start"@en ;
     skos:definition "The instant at which a bounty's dispute resolution phase starts, during which lodged disputes are adjudicated. It is also the end of the dispute lodging phase; the dispute resolution phase itself is open-ended." ;
-    schema:domainIncludes iibount:Bounty ;
-    schema:rangeIncludes time:Instant .
+    rdfs:domain iibount:Bounty ;
+    rdfs:range time:Instant .
 
-iibount:hasSeat a rdf:Property ;
-    rdfs:label "hasSeat" ;
-    skos:definition "Relates a bounty to one of its seats." ;
-    schema:domainIncludes iibount:Bounty ;
-    schema:rangeIncludes iibount:BountySeat .
+iibount:teamAssemblyPhaseOffset a owl:DatatypeProperty ;
+    rdfs:label "team assembly phase offset"@en ;
+    skos:definition "On a bounty template, the duration after the instant of instantiation at which the instantiated bounty's team assembly phase starts (iibount:teamAssemblyPhaseStart)." ;
+    rdfs:domain iibount:BountyTemplate ;
+    rdfs:range xsd:duration ;
+    skos:editorialNote "An xsd:duration in the XML Schema form PnYnMnDTnHnMnS, every field a whole number, added as XML Schema 1.1 adds a duration to a dateTime; strictly positive, since a bounty's team assembly phase must start after its instantiation. The four offsets of a template must put the four starts in strictly increasing order (BE TS-0001 \"Bounty templates\")." .
 
-iibount:hasTask a rdf:Property ;
-    rdfs:label "hasTask" ;
-    skos:definition "Relates a bounty to one of its tasks." ;
-    schema:domainIncludes iibount:Bounty ;
-    schema:rangeIncludes iibount:BountyTask .
+iibount:missionPhaseOffset a owl:DatatypeProperty ;
+    rdfs:label "mission phase offset"@en ;
+    skos:definition "On a bounty template, the duration after the instant of instantiation at which the instantiated bounty's mission phase starts (iibount:missionPhaseStart)." ;
+    rdfs:domain iibount:BountyTemplate ;
+    rdfs:range xsd:duration .
 
-iibount:unspentFundsReturnAccount a rdf:Property ;
-    rdfs:label "unspentFundsReturnAccount" ;
+iibount:disputeLodgingPhaseOffset a owl:DatatypeProperty ;
+    rdfs:label "dispute lodging phase offset"@en ;
+    skos:definition "On a bounty template, the duration after the instant of instantiation at which the instantiated bounty's dispute lodging phase starts (iibount:disputeLodgingPhaseStart)." ;
+    rdfs:domain iibount:BountyTemplate ;
+    rdfs:range xsd:duration .
+
+iibount:disputeResolutionPhaseOffset a owl:DatatypeProperty ;
+    rdfs:label "dispute resolution phase offset"@en ;
+    skos:definition "On a bounty template, the duration after the instant of instantiation at which the instantiated bounty's dispute resolution phase starts (iibount:disputeResolutionPhaseStart)." ;
+    rdfs:domain iibount:BountyTemplate ;
+    rdfs:range xsd:duration .
+
+iibount:hasSeat a owl:ObjectProperty ;
+    rdfs:label "has seat"@en ;
+    skos:definition "Relates a bounty, or a bounty template, to one of its seats." ;
+    schema:domainIncludes iibount:Bounty , iibount:BountyTemplate ;
+    rdfs:range iibount:BountySeat .
+
+iibount:hasTask a owl:ObjectProperty ;
+    rdfs:label "has task"@en ;
+    skos:definition "Relates a bounty, or a bounty template, to one of its tasks." ;
+    schema:domainIncludes iibount:Bounty , iibount:BountyTemplate ;
+    rdfs:range iibount:BountyTask .
+
+iibount:unspentFundsReturnAccount a owl:ObjectProperty ;
+    rdfs:label "unspent funds return account"@en ;
     skos:definition "The Hedera account to which a bounty's unspent escrowed funds are returned when the bounty terminates." ;
-    schema:domainIncludes iibount:Bounty ;
-    schema:rangeIncludes hgo:Account .
+    rdfs:domain iibount:Bounty ;
+    rdfs:range hgo:Account .
 
-iibount:forWorkflowStep a rdf:Property ;
-    rdfs:label "forWorkflowStep" ;
-    skos:definition "Identifies the workflow step whose bounty template a bounty's definition instantiates. Given together with iiplat:workflowSubject, never alone; a bounty with neither is an ordinary bounty." ;
-    schema:domainIncludes iibount:Bounty ;
-    schema:rangeIncludes iiplat:WorkflowStep ;
+iibount:forWorkflowStep a owl:ObjectProperty ;
+    rdfs:label "for workflow step"@en ;
+    skos:definition "Identifies the workflow step whose bounty template a bounty's definition instantiates. Given together with iiplat:workflowSubject and iiplat:workflowRun, never alone; a bounty with none of them is an ordinary bounty." ;
+    rdfs:domain iibount:Bounty ;
+    rdfs:range iiplat:WorkflowStep ;
     skos:editorialNote "Added by II at the template's instantiation, never written by the bounty's author; a definition carrying it is published only as II instantiated it (BE TS-0001 \"Bounty templates\")." .
 
-iibount:terminatedAt a rdf:Property ;
-    rdfs:label "terminatedAt" ;
+iibount:terminatedAt a owl:DatatypeProperty ;
+    rdfs:label "terminated at"@en ;
     skos:definition "The consensus time at which a bounty was terminated." ;
-    schema:domainIncludes iibount:Bounty ;
-    schema:rangeIncludes xsd:dateTimeStamp ;
+    rdfs:domain iibount:Bounty ;
+    rdfs:range xsd:dateTimeStamp ;
     skos:editorialNote "Written by II alone, in its termination record. A bounty's status is derived from its phase starts and this instant, never recorded (BE TS-0001 \"What II records\")." .
 
 ## ---------------------------------------------------------------------------
 ## Task properties
 ## ---------------------------------------------------------------------------
 
-iibount:isAssignedToSeat a rdf:Property ;
-    rdfs:label "isAssignedToSeat" ;
+iibount:isAssignedToSeat a owl:ObjectProperty ;
+    rdfs:label "is assigned to seat"@en ;
     skos:definition "Relates a bounty task to the expert seat of the same bounty that delivers it. A task is assigned to exactly one seat, and only to an expert seat." ;
-    schema:domainIncludes iibount:BountyTask ;
-    schema:rangeIncludes iibount:BountySeat .
+    rdfs:domain iibount:BountyTask ;
+    rdfs:range iibount:BountySeat .
 
-iibount:mustCompleteAfterTask a rdf:Property ;
-    rdfs:label "mustCompleteAfterTask" ;
+iibount:mustCompleteAfterTask a owl:ObjectProperty ;
+    rdfs:label "must complete after task"@en ;
     skos:definition "Identifies another task of the same bounty that must be completed before this task can be completed." ;
-    schema:domainIncludes iibount:BountyTask ;
-    schema:rangeIncludes iibount:BountyTask .
+    rdfs:domain iibount:BountyTask ;
+    rdfs:range iibount:BountyTask .
 
-iibount:mustCompleteBeforeTask a rdf:Property ;
-    rdfs:label "mustCompleteBeforeTask" ;
+iibount:mustCompleteBeforeTask a owl:ObjectProperty ;
+    rdfs:label "must complete before task"@en ;
     skos:definition "Identifies another task of the same bounty before which this task must be completed." ;
-    schema:domainIncludes iibount:BountyTask ;
-    schema:rangeIncludes iibount:BountyTask .
+    rdfs:domain iibount:BountyTask ;
+    rdfs:range iibount:BountyTask .
 
-iibount:requiredDeliverableType a rdf:Property ;
-    rdfs:label "requiredDeliverableType" ;
-    skos:definition "The class of which a task's one deliverable must be an instance." ;
-    schema:domainIncludes iibount:BountyTask ;
-    schema:rangeIncludes rdfs:Class .
+iibount:taskAction a owl:ObjectProperty ;
+    rdfs:label "task action"@en ;
+    skos:definition "The action a task consists in performing: an iiplat:Action — in the Prototype an information action of a standard, an iiplat:ProvideValue or an iiplat:ReviewValue — defined by a standard or by II. Exactly one per task. The task's deliverable is the action's output, held to the action's output validity test; the reputation requirements of a workflow-step bounty's task are derived from the action's (iiplat:hasReputationRequirement)." ;
+    rdfs:domain iibount:BountyTask ;
+    rdfs:range iiplat:Action ;
+    skos:editorialNote "Added 2026-12-04, replacing iibount:requiredDeliverableType and iibount:requiredDeliverableCorpus, both dropped. On a bounty template the task names its action; the instantiation leaves it as written." .
 
-iibount:hasReward a rdf:Property ;
-    rdfs:label "hasReward" ;
+iibount:taskSubject a owl:ObjectProperty ;
+    rdfs:label "task subject"@en ;
+    skos:definition "The subject the task's action is performed for: for an iiplat:ReviewValue, the rdf:Statement or claimont:Claim to be reviewed (not the entity that the statement or claim is about), so that a review of a corpus is one task per statement; for an iiplat:ProvideValue, the entity a value is recorded for. Exactly one per task of a bounty. On a template it is absent: the instantiation fills it from the run — for a review-value action, with the latest statement of the action's property for the workflow subject, of which there is one, a multi-valued property being answered by one statement carrying all its values." ;
+    rdfs:domain iibount:BountyTask ;
+    schema:rangeIncludes owl:Thing ;
+    skos:editorialNote "Added 2026-12-04, replacing the task-level use of iibount:subject (which stays on the bounty's root for the bounty's own subject). The deliverable's own subject — a review's rdf:subject — must be the task's subject." .
+
+iibount:subject a owl:ObjectProperty ;
+    rdfs:label "subject"@en ;
+    skos:definition "The subject of a bounty as a whole: the entity the bounty's work is about. On a workflow-step bounty it is the workflow subject, added by II at the template's instantiation; on an ordinary bounty the author writes it." ;
+    rdfs:domain iibount:Bounty ;
+    schema:rangeIncludes owl:Thing ;
+    skos:editorialNote "Its earlier use on a task was replaced by iibount:taskSubject on 2026-12-04." .
+
+iibount:hasReward a owl:ObjectProperty ;
+    rdfs:label "has reward"@en ;
     skos:definition "Relates a task to one of the rewards paid for completing it." ;
-    schema:domainIncludes iibount:BountyTask ;
-    schema:rangeIncludes iibount:BountyReward .
+    rdfs:domain iibount:BountyTask ;
+    rdfs:range iibount:BountyReward .
 
-iibount:acceptanceRule a rdf:Property ;
-    rdfs:label "acceptanceRule" ;
+iibount:acceptanceRule a owl:ObjectProperty ;
+    rdfs:label "acceptance rule"@en ;
+    owl:deprecated true ;
     skos:definition "Identifies a reputation rule applied to the reputation account of the holder of a task's seat when the seat holder's final deliverable for the task is undisputed at the bounty's termination. The amount of reputation is the rule's, never the bounty's." ;
-    schema:domainIncludes iibount:BountyTask ;
-    schema:rangeIncludes iiplat:ReputationAdjustmentRule .
+    rdfs:domain iibount:BountyTask ;
+    rdfs:range iiplat:ReputationAdjustmentRule ;
+    skos:editorialNote "Deferred 2026-12-04: reputation adjustment rules on bounty tasks are left to a later round of development (BE docs/ROADMAP.md); until then a task carries none, the platform's shapes refuse one, and the contract's rule arrays are compiled empty. Kept, deprecated, so that the design it belongs to (BE TS-0001 \"Termination\") stays readable." .
 
-iibount:rejectionRule a rdf:Property ;
-    rdfs:label "rejectionRule" ;
+iibount:rejectionRule a owl:ObjectProperty ;
+    rdfs:label "rejection rule"@en ;
+    owl:deprecated true ;
     skos:definition "Identifies a reputation rule applied to the reputation account of the holder of a task's seat when a dispute over the task's deliverable is resolved against them." ;
-    schema:domainIncludes iibount:BountyTask ;
-    schema:rangeIncludes iiplat:ReputationAdjustmentRule ;
-    skos:editorialNote "Applied once disputes exist (the MVE); see ii-backend docs/ROADMAP.md for the phase split." .
+    rdfs:domain iibount:BountyTask ;
+    rdfs:range iiplat:ReputationAdjustmentRule ;
+    skos:editorialNote "Applied once disputes exist (the MVE); see ii-backend docs/ROADMAP.md for the phase split. Deferred 2026-12-04 with iibount:acceptanceRule, and kept deprecated for the same reason." .
 
-iibount:noSubmissionRule a rdf:Property ;
-    rdfs:label "noSubmissionRule" ;
+iibount:noSubmissionRule a owl:ObjectProperty ;
+    rdfs:label "no-submission rule"@en ;
+    owl:deprecated true ;
     skos:definition "Identifies a reputation rule applied to the reputation account of the holder of a task's seat when the task terminates with no submission from them." ;
-    schema:domainIncludes iibount:BountyTask ;
-    schema:rangeIncludes iiplat:ReputationAdjustmentRule .
+    rdfs:domain iibount:BountyTask ;
+    rdfs:range iiplat:ReputationAdjustmentRule ;
+    skos:editorialNote "Deferred 2026-12-04 with iibount:acceptanceRule, and kept deprecated for the same reason." .
 
-iibount:taskOutcome a rdf:Property ;
-    rdfs:label "taskOutcome" ;
+iibount:taskOutcome a owl:ObjectProperty ;
+    rdfs:label "task outcome"@en ;
     skos:definition "The outcome of a bounty task, as settled at the bounty's termination." ;
-    schema:domainIncludes iibount:BountyTask ;
-    schema:rangeIncludes skos:Concept ;
+    rdfs:domain iibount:BountyTask ;
+    rdfs:range skos:Concept ;
     skos:editorialNote "Written by II alone, in its termination record. Values are concepts of the config scheme <https://independentimpact.org/ns/config/task-outcomes> (ns/config/task-outcomes.ttl)." .
 
 ## ---------------------------------------------------------------------------
 ## Seat properties
 ## ---------------------------------------------------------------------------
 
-iibount:seatType a rdf:Property ;
-    rdfs:label "seatType" ;
+iibount:seatType a owl:ObjectProperty ;
+    rdfs:label "seat type"@en ;
     skos:definition "The type of a bounty seat: an expert seat, which delivers its tasks, or a training seat, through which an agent who does not yet meet the tasks' reputation requirements submits training deliverables." ;
-    schema:domainIncludes iibount:BountySeat ;
-    schema:rangeIncludes skos:Concept ;
+    rdfs:domain iibount:BountySeat ;
+    rdfs:range skos:Concept ;
     skos:editorialNote "Values are concepts of the config scheme <https://independentimpact.org/ns/config/bounty-seat-types> (ns/config/bounty-seat-types.ttl)." .
 
-iibount:mirrorsExpertSeat a rdf:Property ;
-    rdfs:label "mirrorsExpertSeat" ;
+iibount:seatExclusion a owl:ObjectProperty ;
+    rdfs:label "seat exclusion"@en ;
+    skos:definition "A rule excluding a class of agent from claiming the seat, whatever their reputation: a concept of the config scheme <https://independentimpact.org/ns/config/bounty-seat-exclusions>. A review seat excludes the workflow subject's author, so that the primary agent of a workflow cannot review their own work (Prototype: the one mechanism by which a standard keeps owner and reviewer apart)." ;
+    rdfs:domain iibount:BountySeat ;
+    rdfs:range skos:Concept ;
+    skos:editorialNote "Values are concepts of the config scheme <https://independentimpact.org/ns/config/bounty-seat-exclusions> (ns/config/bounty-seat-exclusions.ttl). Enforced when a seat is claimed (BE TS-0001). Added 2026-11-30." .
+
+iibount:mirrorsExpertSeat a owl:ObjectProperty ;
+    rdfs:label "mirrors expert seat"@en ;
     skos:definition "Relates a training seat to the expert seat of the same bounty that it corresponds to: the trainee performs, as training, the tasks assigned to that expert seat. A training seat mirrors exactly one expert seat, and an expert seat is mirrored by at most one training seat." ;
-    schema:domainIncludes iibount:BountySeat ;
-    schema:rangeIncludes iibount:BountySeat .
+    rdfs:domain iibount:BountySeat ;
+    rdfs:range iibount:BountySeat .
+
+iibount:isHeldBy a owl:ObjectProperty ;
+    rdfs:label "is held by"@en ;
+    skos:definition "Relates a claimed bounty seat to the agent (aiao:Agent) that holds it, by the agent's IRI (ii:<agent-uuid>). A seat is held by at most one agent, and is held until the bounty's termination: the Prototype has no cancellation, transfer or expiry of a claim." ;
+    rdfs:domain iibount:BountySeat ;
+    rdfs:range aiao:Agent ;
+    skos:editorialNote "Written by II alone, in its seat-claim record, once the contract's claimSeat() call is confirmed (BE TS-0001 \"Seat claims\", \"What II records\"); a definition or template carrying it is refused (422 reserved_member). In use since the bounty infrastructure landed (2026-10-22), declared here 2026-12-06 with the three members below." .
+
+iibount:holderReputationAccount a owl:ObjectProperty ;
+    rdfs:label "holder reputation account"@en ;
+    skos:definition "The Hedera account of a seat's holder whose reputation-token balances the bounty contract checked the seat's tasks' reputation requirements against when the seat was claimed." ;
+    rdfs:domain iibount:BountySeat ;
+    rdfs:range hgo:Account ;
+    skos:editorialNote "Written by II alone, in its seat-claim record (BE TS-0001 \"Seat claims\"); its form is held by the platform's Hedera account IRI shape. Declared 2026-12-06." .
+
+iibount:holderRewardAccount a owl:ObjectProperty ;
+    rdfs:label "holder reward account"@en ;
+    skos:definition "The Hedera account to which the bounty contract pays the rewards of the tasks assigned to the seat, as the holder gave it when claiming the seat." ;
+    rdfs:domain iibount:BountySeat ;
+    rdfs:range hgo:Account ;
+    skos:editorialNote "Written by II alone, in its seat-claim record (BE TS-0001 \"Seat claims\"); its form is held by the platform's Hedera account IRI shape. Declared 2026-12-06." .
+
+iibount:claimedAt a owl:DatatypeProperty ;
+    rdfs:label "claimed at"@en ;
+    skos:definition "The consensus time at which a bounty seat was claimed: that of the contract's claimSeat() call." ;
+    rdfs:domain iibount:BountySeat ;
+    rdfs:range xsd:dateTimeStamp ;
+    skos:editorialNote "Written by II alone, in its seat-claim record (BE TS-0001 \"Seat claims\"); an xsd:dateTimeStamp in UTC ending in Z, as iibount:terminatedAt. Declared 2026-12-06." .
 
 ## ---------------------------------------------------------------------------
 ## Reward properties
 ## ---------------------------------------------------------------------------
 
-iibount:rewardAsset a rdf:Property ;
-    rdfs:label "rewardAsset" ;
+iibount:rewardAsset a owl:ObjectProperty ;
+    rdfs:label "reward asset"@en ;
     skos:definition "The digital asset a reward is paid in: HBAR (hgo:HBAR) or a Hedera token." ;
-    schema:domainIncludes iibount:BountyReward ;
-    schema:rangeIncludes hgo:DigitalAsset .
+    rdfs:domain iibount:BountyReward ;
+    rdfs:range hgo:DigitalAsset .
 
-iibount:rewardAmount a rdf:Property ;
-    rdfs:label "rewardAmount" ;
+iibount:rewardAmount a owl:DatatypeProperty ;
+    rdfs:label "reward amount"@en ;
     skos:definition "The amount of a reward, as an integer in its asset's smallest unit (tinybars for HBAR)." ;
-    schema:domainIncludes iibount:BountyReward ;
-    schema:rangeIncludes schema:Integer .
+    rdfs:domain iibount:BountyReward ;
+    rdfs:range xsd:integer .
 
 ## ---------------------------------------------------------------------------
 ## Submission properties: deliverables, action requests and responses
 ## ---------------------------------------------------------------------------
 
-iibount:isDeliverableFor a rdf:Property ;
-    rdfs:label "isDeliverableFor" ;
-    skos:definition "Relates a deliverable to the bounty task it was submitted for." ;
-    schema:rangeIncludes iibount:BountyTask ;
-    skos:editorialNote "No schema:domainIncludes is asserted: a deliverable's class is its task's iibount:requiredDeliverableType, which the standards define. A deliverable is addressed beneath its task as <task>/deliverables/<submissionNumber>." .
+iibount:isDeliverableFor a owl:ObjectProperty ;
+    rdfs:label "is deliverable for"@en ;
+    skos:definition "Relates a deliverable to the bounty task it was submitted for. A deliverable is the output of the task's action (iibount:taskAction) — a reviewer's iiplat:Review, an rdf:Statement or claimont:Claim — and carries this predicate itself; its own subject is the task's (iibount:taskSubject). One deliverable per task." ;
+    rdfs:range iibount:BountyTask ;
+    skos:editorialNote "No schema:domainIncludes is asserted: a deliverable's class is the action's iiplat:expectedOutputType, which the standards define. A deliverable is addressed beneath its task as <task>/deliverables/<submissionNumber>." .
 
-iibount:actionRequestType a rdf:Property ;
-    rdfs:label "actionRequestType" ;
+iibount:actionRequestType a owl:ObjectProperty ;
+    rdfs:label "action request type"@en ;
     skos:definition "The type of an action request: whether it asks for a clarification or a correction." ;
-    schema:domainIncludes iibount:ActionRequest ;
-    schema:rangeIncludes skos:Concept ;
+    rdfs:domain iibount:ActionRequest ;
+    rdfs:range skos:Concept ;
     skos:editorialNote "Values are concepts of the config scheme <https://independentimpact.org/ns/config/action-request-types> (ns/config/action-request-types.ttl)." .
 
-iibount:isActionRequestFor a rdf:Property ;
-    rdfs:label "isActionRequestFor" ;
+iibount:isActionRequestFor a owl:ObjectProperty ;
+    rdfs:label "is action request for"@en ;
     skos:definition "Relates an action request to the bounty task it concerns." ;
-    schema:domainIncludes iibount:ActionRequest ;
-    schema:rangeIncludes iibount:BountyTask .
+    rdfs:domain iibount:ActionRequest ;
+    rdfs:range iibount:BountyTask .
 
-iibount:concerns a rdf:Property ;
-    rdfs:label "concerns" ;
+iibount:concerns a owl:ObjectProperty ;
+    rdfs:label "concerns"@en ;
     skos:definition "Identifies something an action request is about, such as an infotrip, a field, or a node of the bounty's subject." ;
-    schema:domainIncludes iibount:ActionRequest ;
+    rdfs:domain iibount:ActionRequest ;
     schema:rangeIncludes owl:Thing .
 
-iibount:respondsTo a rdf:Property ;
-    rdfs:label "respondsTo" ;
+iibount:respondsTo a owl:ObjectProperty ;
+    rdfs:label "responds to"@en ;
     skos:definition "Relates an action response to the action request it answers." ;
-    schema:domainIncludes iibount:ActionResponse ;
-    schema:rangeIncludes iibount:ActionRequest .
+    rdfs:domain iibount:ActionResponse ;
+    rdfs:range iibount:ActionRequest .
 
-iibount:submissionRecord a rdf:Property ;
-    rdfs:label "submissionRecord" ;
+iibount:submissionRecord a owl:ObjectProperty ;
+    rdfs:label "submission record"@en ;
     skos:definition "Identifies the transaction record of the bounty contract call that registered a submission — a deliverable, an action request or an action response — with the bounty's contract. The record's consensus timestamp is the submission's registration time, and its presence distinguishes a submission the contract holds from one that was merely published." ;
     schema:domainIncludes iibount:ActionRequest , iibount:ActionResponse ;
-    schema:rangeIncludes hgo:TransactionRecord ;
+    rdfs:range hgo:TransactionRecord ;
     skos:editorialNote "Written by II alone, in its registration record. Deliverables carry it too; they have no common class to name as a domain (see iibount:isDeliverableFor)." .
 
 ## ---------------------------------------------------------------------------
 ## Bounty contracts
 ## ---------------------------------------------------------------------------
 
-iibount:isBountyContractOf a rdf:Property ;
-    rdfs:label "isBountyContractOf" ;
+iibount:isBountyContractOf a owl:ObjectProperty ;
+    rdfs:label "is bounty contract of"@en ;
     skos:definition "Relates a deployed bounty smart contract to the bounty it implements." ;
-    schema:domainIncludes hgo:SmartContract ;
-    schema:rangeIncludes iibount:Bounty ;
+    rdfs:domain hgo:SmartContract ;
+    rdfs:range iibount:Bounty ;
     skos:editorialNote "Written by II alone, in its contract record, once the deployment is confirmed. A bounty has a public status only once a contract points at it this way; before then its seats cannot be claimed (BE TS-0001 \"What II records\")." .

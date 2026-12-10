@@ -2,6 +2,7 @@
 @prefix dcterms: <http://purl.org/dc/terms/> .
 
 <https://independentimpact.org/ns/config/beneficial-adverse> a skos:ConceptScheme ;
+    dcterms:license <https://www.apache.org/licenses/LICENSE-2.0> ;
     dcterms:title "II impact direction (beneficial or adverse)" ;
     dcterms:description "Whether an impact (intended or unintended) was environmentally beneficial or adverse. Values of iiplat:beneficialOrAdverse (legacy shape: beneficialOrAdverseShape)." ;
     skos:hasTopConcept <https://independentimpact.org/ns/config/beneficial-adverse#BENEFICIAL> , <https://independentimpact.org/ns/config/beneficial-adverse#ADVERSE> .
