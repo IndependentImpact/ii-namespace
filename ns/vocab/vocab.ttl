@@ -232,22 +232,38 @@ iiplat:workflowRun a owl:ObjectProperty ;
 ## there are statements to review. Nothing currently links 
 ## a core property to its review counterpart, or a proposed value to its 
 ## implemented one, other than corpus membership (under reconsideration 2026-12-01).
+##
+## An impact information corpus (iiplat:ImpactInformationCorpus, 2026-12-16)
+## is a core corpus whose subject is an impactont:Impact — an entity of the
+## ledger in its own right, created with its indicator and its provenance
+## (typically the activity) and then described, claim by claim, through
+## the workflows the governing standard prescribes. A run of an impact 
+## monitoring workflow is therefore run for an impact, not for the activity 
+## that (purportedly) caused it: one monitoring period is one
+## workflow run and one impact node, and a second period is a second workflow 
+## run and a second impact node, not a second value on the first.
 ## ---------------------------------------------------------------------------
 
 iiplat:InformationCorpus a owl:Class ;
     rdfs:label "Information corpus"@en ;
     skos:definition "A named body of information about one entity: the set of properties (dcterms:hasPart) whose values, once recorded on the ledger for the entity, make the corpus up. The corpus's information for an entity is the latest statement per (subject, member property) over the corpus's subjects: for a core corpus the entity itself; for a review corpus the latest statements of the corpus it reviews, each reviewed with the relevant review predicate (e.g., `ccts:hasValidationReviewOutcome` for a validation review corpus, or `ccts:hasVerificationReviewOutcome` for a verification review corpus) among the member properties as the review's rdf:predicate, the remaining members being the review questions' properties, whose answers — statements about the reviewed statement — motivate those reviews. A workflow step typically produces exactly one corpus (iiplat:producesCorpus); the corpus's query (iiplat:sparqlQueryText) selects its information for a given entity and its shape (iiplat:corpusShape) says when it is complete." ;
-    skos:editorialNote "The members of a corpus are rdf:Property nodes, listed with dcterms:hasPart on the corpus node; the inverse is not asserted. A corpus's answers are recorded in the form its iiplat:answerType names. The values of a core corpus — one answered by the entity's owner — are unwrapped by the Fluree projector onto the entity (BE TS-0005 step 4); those of a review corpus — recorded by a reviewer who is not the entity's author — stay reified. A review corpus's members were, until 2026-12-01, the review questions' properties alone; they now also comprise the review predicates, the values an iiplat:Review carries as its rdf:predicate. Its query therefore selects, one hop further from $this than a core corpus's query, the latest review per reviewed statement for each review predicate, together with the reviewer's answers to the review questions that each review names under iiplat:motivation, which the query returns unwrapped (subject, predicate, object), as a core corpus's query returns the owner's. A review corpus holds many pieces of information for one review predicate — one review per statement reviewed — which is the rule applied, not an exception to it. The corpus a review corpus reviews is not yet named on the corpus node (Prototype); its query encodes it." .
+    skos:editorialNote "The members of a corpus are rdf:Property nodes, listed with dcterms:hasPart on the corpus node; the inverse is not asserted. A corpus's answers are recorded in the form its iiplat:answerType names. The values of a core corpus — one answered by the entity's owner — are unwrapped by the Fluree projector onto the entity (BE TS-0005 step 4); those of a review corpus — recorded by a reviewer who is not the entity's author — stay reified. A review corpus's members comprise the review questions' properties and the review predicates (the latter being the values an iiplat:Review carries as its rdf:predicate). Its query therefore selects, one hop further from $this than a core corpus's query, the latest review per reviewed statement for each review predicate, together with the reviewer's answers to the review questions that each review names under iiplat:motivation, which the query returns unwrapped (subject, predicate, object), as a core corpus's query returns the owner's. A review corpus holds many pieces of information for one review predicate — one review per statement reviewed — which is the rule applied, not an exception to it. The corpus a review corpus reviews is not yet named on the corpus node (Prototype); its query encodes it." .
+
+iiplat:ImpactInformationCorpus a owl:Class ;
+    rdfs:label "Impact information corpus"@en ;
+    rdfs:subClassOf iiplat:InformationCorpus ;
+    skos:definition "An information corpus about an impact: a core corpus whose subject class (iiplat:forSubjectClass) is impactont:Impact or a subclass of it, and whose members are properties of the impact — its temporal location (impactont:hasTemporalLocation, always a period), the change in its indicator's value (impactont:hasIndicatorValueDelta), its modality (impactont:hasModality), and whatever else the governing standard asks of an impact (iiplat:impactIntentionality, iiplat:additionalityJustification, the states it was computed from, …). Its subject exists before the corpus is compiled: an impact is created on the ledger with its indicator (impactont:isDefinedByIndicator) and its provenance (impactont:hasProvenance), and the corpus's workflow step is run for it. The corpus is complete for an impact when the impact conforms to the platform's impact-complete shape — it carries its delta, its modality and its period — and to the corpus's own shape." ;
+    skos:editorialNote "The platform creates one impact per indicator and monitoring period (BE TS-0013, the Impacts group), so that a standard's monitoring workflow is run for the impact and \"one open run per subject per workflow\" is one open run per period. The corpus is a core corpus like any other — its query selects the latest statement per (subject, member) for $this, the impact, and the projector unwraps the owner's claims onto the impact node — so the subclass changes nothing in how a corpus is evaluated; it exists so that the platform can require of an impact accounting standard a workflow whose corpora are of this kind (a human check in the Prototype), and so that clients can tell a monitoring corpus from a design one. Nesting (impactont:comprises on an impact) is not admitted in the Prototype." .
 
 iiplat:sparqlQueryText a owl:DatatypeProperty ;
     rdfs:label "SPARQL query text"@en ;
-    skos:definition "The text of the SPARQL query that selects an information corpus's information for one entity from the ledger: one complete SELECT query in which the entity is the variable $this, which must occur in the text only as that variable. The query selects the latest statement per (subject, member property): for a core corpus the subject is $this; for a review corpus the subjects are the latest statements of the reviewed corpus for $this, and the query selects the latest iiplat:Review of each whose rdf:predicate is a review predicate among the members, together with the reviewer's answers to the review questions — the statements and claims that each review names under iiplat:motivation, recorded under the corpus's other member properties — unwrapped." ;
+    skos:definition "The text of the SPARQL query that selects an information corpus's information for one entity from the ledger: one complete SELECT query in which the entity is the variable $this, which must occur in the text only as that variable. The query selects the latest statement per (subject, member property): for a core corpus the subject is $this; for a review corpus the subjects are the latest statements of the reviewed corpus for $this, and the query selects the latest iiplat:Review of each whose rdf:predicate is a review predicate among the members, together with the reviewer's answers to the review questions — the statements and claims that each review names under iiplat:motivation, recorded under the corpus's other member properties — unwrapped. For an impact information corpus $this is the impact, and the query is a core corpus's." ;
     rdfs:domain iiplat:InformationCorpus ;
     rdfs:range xsd:string .
 
 iiplat:corpusShape a owl:ObjectProperty ;
     rdfs:label "corpus shape"@en ;
-    skos:definition "The SHACL node shape that an entity conforms to when the corpus is complete for it: every member property carries, for every subject of the corpus, a value satisfying the property's shape — for a core corpus one value per property on the entity; for a review corpus, for every latest statement of the reviewed corpus, one iiplat:Review whose rdf:predicate is the review predicate, for each review predicate among the members, each with the reviewer's answers to the review questions — the statements and claims it names under iiplat:motivation, recorded under the corpus's other member properties — unwrapped. Corpus completeness is distinct from the completion of the step that produces the corpus — a review step, for instance, completes only when every review's outcome is one the standard accepts; a fresh statement by the owner has no review and makes the review corpus incomplete again for that statement alone." ;
+    skos:definition "The SHACL node shape that an entity conforms to when the corpus is complete for it: every member property carries, for every subject of the corpus, a value satisfying the property's shape — for a core corpus one value per property on the entity; for a review corpus, for every latest statement of the reviewed corpus, one iiplat:Review whose rdf:predicate is the review predicate, for each review predicate among the members, each with the reviewer's answers to the review questions — the statements and claims it names under iiplat:motivation, recorded under the corpus's other member properties — unwrapped. Corpus completeness is distinct from the completion of the step that produces the corpus — a review step, for instance, completes only when every review's outcome is one the standard accepts; a fresh statement by the owner has no review and makes the review corpus incomplete again for that statement alone. For an impact information corpus the shape builds on the platform's impact-complete shape: an impact that carries its indicator-value delta, its modality and its period." ;
     rdfs:domain iiplat:InformationCorpus ;
     rdfs:range sh:NodeShape .
 
@@ -336,7 +352,7 @@ iiplat:motivation a owl:ObjectProperty ;
 iiplat:ProvideValue a owl:Class ;
     rdfs:label "Provide value"@en ;
     rdfs:subClassOf iiplat:Action ;
-    skos:definition "The action of recording a value of one property (iiplat:forProperty) for a subject, as an rdf:Statement or a claimont:Claim (iiplat:expectedOutputType) reifying ⟨subject, property, value⟩. An instance covers one property, for the subject classes and value classes it names or, naming none, all of the property's; it is performed with one of the instruments it names (iiplat:performWithInstrument), each a question whose iiplat:measurand is the property; and it may carry reputation requirements an agent must meet to perform it (iiplat:hasReputationRule)." ;
+    skos:definition "The action of recording a value of one property (iiplat:forProperty) for a subject, as an rdf:Statement or a claimont:Claim (iiplat:expectedOutputType) reifying ⟨subject, property, value⟩. An instance covers one property, for the subject classes and value classes it names or, naming none, all of the property's; it is performed with one of the instruments it names (iiplat:performWithInstrument), each a question whose iiplat:measurand is the property; it may carry reputation requirements an agent must meet to perform it (iiplat:hasReputationRule); and where its output is a claim, it names the actions whose outputs support the claim (iiplat:supportWith)." ;
     skos:editorialNote "Typed both iiplat:ProvideValue and iiplat:Action (and skos:Concept, as any action), explicitly, as the platform's validators apply no subclass entailment. A standard may subclass it. Best practice: name an instance for its property — ccts:provideValueFor-treeSpecies-proposed. Where no iiplat:outputValidityTest is given, the output is held to the derived test: a node of the expected output type reifying a subject of a covered class, the property, and a value satisfying the property's shape (the reified thin wrapper of BE TS-0005). The provide-value action for a review question's property is the action a reviewer performs in answering it, and is named by the review action under iiplat:motivateWith." .
 
 iiplat:ReviewValue a owl:Class ;
@@ -392,6 +408,13 @@ iiplat:motivateWith a owl:ObjectProperty ;
     rdfs:domain iiplat:ReviewValue ;
     rdfs:range iiplat:ProvideValue ;
     skos:editorialNote "This is the link from a core property to its review questions: core property → iiplat:ReviewValue for it → iiplat:motivateWith → the iiplat:ProvideValue actions → their iiplat:forProperty, the review questions' properties. A motivating action may be named by several review actions." .
+
+iiplat:supportWith a owl:ObjectProperty ;
+    rdfs:label "support with"@en ;
+    skos:definition "A provide-value action whose output, for the claim a provide-value action produces, the claim names under claimont:isSupportedBy — typically the action of recording one piece of evidence for the claim (a photograph's content identifier, its coordinates, a data lineage report). A provide-value action whose output is a claimont:Claim names one or more; its claims carry one support per action named, and an agent must meet the reputation requirements of every action named as well as the action's own. A support is a statement about the claim it supports: its rdf:subject is the claim, so a supporting action's subject class (iiplat:forSubjectClass) is claimont:Claim." ;
+    rdfs:domain iiplat:ProvideValue ;
+    rdfs:range iiplat:ProvideValue ;
+    skos:editorialNote "Is the counterpart for claims of iiplat:motivateWith for reviews: motivateWith names the actions whose outputs motivate a review (iiplat:motivation, statements about the reviewed statement); supportWith names the actions whose outputs support a claim (claimont:isSupportedBy, statements about the claim). The rule that a support is a statement about the claim — rather than about the entity the claim is about — is the same rule decided 2026-12-02 for motivations, for the same reason: a fresh claim has no supports until supported afresh. A standard that had modelled evidence as a node of its own (CCTS's ccts:Evidence, carrying a photograph's CID and coordinates) models it as supporting actions instead." .
 
 ## ---------------------------------------------------------------------------
 ## Standards
@@ -671,15 +694,9 @@ iiplat:unitOfMeasure a owl:DatatypeProperty ;
     rdfs:range xsd:string ;
     skos:editorialNote "Carry-forward review: domain is the Indicator Ontology's territory; possibly duplicates a term there or schema:unitText/QUDT." .
 
-iiplat:monitoringPeriod a owl:ObjectProperty ;
-    rdfs:label "monitoring period"@en ;
-    skos:definition "A monitoring period for an impact." ;
-    rdfs:domain impact:Impact ;
-    rdfs:range time:Interval .
-
 iiplat:CreditingPeriod a owl:Class ;
     rdfs:label "Crediting period"@en ;
-    skos:definition "A crediting period for a monitored impact." ;
+    skos:definition "A crediting period of an activity: a period within which the impacts credited to the activity fall. An impact (impactont:Impact) is credited under the crediting period that contains its temporal location (impactont:hasTemporalLocation)." ;
     rdfs:subClassOf time:Interval .
 
 iiplat:creditingPeriodIsRenewable a owl:DatatypeProperty ;
@@ -690,9 +707,10 @@ iiplat:creditingPeriodIsRenewable a owl:DatatypeProperty ;
 
 iiplat:creditingPeriod a owl:ObjectProperty ;
     rdfs:label "crediting period"@en ;
-    skos:definition "A crediting period for an impact. Must cover at least one monitoring period." ;
-    rdfs:domain impact:Impact ;
-    rdfs:range iiplat:CreditingPeriod .
+    skos:definition "A crediting period of an activity (iiplat:CreditingPeriod). An activity may have several, consecutive or renewed (iiplat:creditingPeriodIsRenewable); which of them an impact of the activity is credited under is decided by the impact's temporal location falling within the period, not by an edge from the impact." ;
+    rdfs:domain aiao:Activity ;
+    rdfs:range iiplat:CreditingPeriod ;
+    skos:editorialNote "Re-domained 2026-12-16 from impact:Impact to aiao:Activity (see iiplat:CreditingPeriod)." .
 
 iiplat:additionalityJustification a owl:DatatypeProperty ;
     rdfs:label "additionality justification"@en ;
