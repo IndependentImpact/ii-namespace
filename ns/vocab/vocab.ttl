@@ -164,6 +164,13 @@ iiplat:applicabilityTest a owl:ObjectProperty ;
     schema:domainIncludes iiplat:Workflow , iiplat:WorkflowStep , meth:Methodology , impact:Indicator ;
     schema:rangeIncludes sh:NodeShape , iiplat:SparqlAskQuery .
 
+iiplat:marksWith a owl:ObjectProperty ;
+    rdfs:label "marks with"@en ;
+    skos:definition "Identifies a test — a SHACL node shape (sh:NodeShape) the subject must conform to, or a SPARQL ASK query (iiplat:SparqlAskQuery) that must answer true for it — that a workflow step evaluates to mark the subject, never to gate the step: the result is reported with the run and decides nothing. A subject that fails a marking test may still start the step and still complete it. For example, an evaluation that matches no scheduled visit is marked as an unscheduled observation and kept." ;
+    rdfs:domain iiplat:WorkflowStep ;
+    schema:rangeIncludes sh:NodeShape , iiplat:SparqlAskQuery ;
+    skos:editorialNote "Distinct from iiplat:applicabilityTest, iiplat:readinessTest and iiplat:completionTest, each of which decides something about the step. Defined ahead of this term as ncgs:marksWith (Nova Community Greening Standard) and nwss:marksWith (Nova Waste Service Standard); both standards move to it. No backend counterpart yet: BE TS-0003 has no non-gating test. Issue #24." .
+
 iiplat:forSubjectClass a owl:ObjectProperty ;
     rdfs:label "for subject class"@en ;
     skos:definition "The class of entity a workflow is run for, an information corpus is compiled for, or an information action records or reviews a value for, such as aiao:Activity or aiao:Agent. A workflow is offered to a subject only if the subject is an instance of this class and passes the workflow's applicability tests (iiplat:applicabilityTest), if it names any; a corpus's query and shape are evaluated for a subject of this class; an information action (iiplat:ProvideValue, iiplat:ReviewValue) names it only where its property's domain (schema:domainIncludes) has several classes and the action is for a subset of them — an action naming none covers them all." ;
