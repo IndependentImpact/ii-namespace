@@ -752,7 +752,8 @@ iiplat:Standard a owl:Class ;
     rdfs:label "Standard"@en ;
     skos:definition "A standard is a formally defined set of principles, criteria, and rules that establish requirements, methods, or expectations for how a particular activity, process, measurement, or behaviour is to be performed, assessed, or interpreted. Standards are designed to promote consistency, and thereby comparability, across different actors and contexts." ;
     rdfs:subClassOf aiao:Control ;
-    skos:editorialNote "Alternative definitions: (a) A set of statements that defines what is acceptable to some specific entity in some specific context. A thing over which those statements can be provably asserted in the context in question meets the standard. (b) A thing that against which other things are compared." .
+    skos:editorialNote "Alternative definitions: (a) A set of statements that defines what is acceptable to some specific entity in some specific context. A thing over which those statements can be provably asserted in the context in question meets the standard. (b) A thing that against which other things are compared." ;
+    skos:editorialNote "A standard may be of several kinds at once — typed with more than one of the subclasses below — as an impact accounting standard that is also the expertise standard for its own knowledge domains is (CCTS). The subclasses are not disjoint; what each kind requires applies to a standard of that kind whatever else it is." .
 
 iiplat:ExpertiseStandard a owl:Class ;
     rdfs:label "Expertise standard"@en ;
