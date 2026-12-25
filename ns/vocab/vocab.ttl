@@ -296,6 +296,27 @@ iiplat:measurand a owl:ObjectProperty ;
     skos:editorialNote "The shape an answer must satisfy is not carried by the question: it is the SHACL property shape whose sh:path is the measurand, defined by the standard beside the property. A question named by an information action under iiplat:performWithInstrument must have that action's iiplat:forProperty as its measurand; a disagreement is an error." .
 
 ## ---------------------------------------------------------------------------
+## Things (2026-12-23)
+##
+## An impact is a change in the state of a thing (impactont:Thing): the
+## planting site, the stretch of beach, the household — whatever bears the
+## states whose delta defines the impact. A thing is an entity of the ledger in
+## its own right, with its own topic and its own information corpus, so
+## that two activities can act on the same one and their impacts be
+## recognised as changes in the same thing. The impact names its thing
+## with impactont:isStateDeltaOf; the activity names the things it acts on
+## with iiplat:impacts - the latter being a temporary stand-in for impactont:impacts, whose
+## range is impactont:State today and is proposed to become impactont:Thing.
+## ---------------------------------------------------------------------------
+
+iiplat:impacts a owl:ObjectProperty ;
+    rdfs:label "impacts"@en ;
+    skos:definition "A thing (impactont:Thing) that an activity acts on: an entity of the ledger whose states deltas define an activity's impacts. An activity names the things it acts on; each of its impacts names, under impactont:isStateDeltaOf, one of them. A standard's design workflow records the activity's things (a step that creates a thing, or names an existing one, and compiles the thing's own information corpus — the site's area, its prior land cover), and its monitoring workflow records impacts in them." ;
+    schema:domainIncludes impactont:Event , aiao:Activity ;
+    rdfs:range impact:Thing ;
+    skos:editorialNote "Temporary. This is exactly what impactont:impacts is for — an activity (an impactont:Event, through aiao) impacts a thing — but impactont declares its range as impactont:State (4.0.0). A change of range to impactont:Thing has been proposed to the AIA working group; once impactont carries it, iiplat:impacts is to be deprecated and every use migrated to impactont:impacts. Declared 2026-12-23 so that the platform need not wait for the proposal. A thing's own properties are a standard's to define (ccts:siteAreaHectares, ccts:priorLandCover, …), recorded in the thing's own corpus, whose iiplat:forSubjectClass is the thing's class (ccts:PlantingSite ⊑ impactont:Thing); they are not properties of the activity, and an information action for one names the thing's class, not the activity's." .
+
+## ---------------------------------------------------------------------------
 ## Reviews
 ##
 ## A review is a reviewer's judgement of one recorded statement or claim
