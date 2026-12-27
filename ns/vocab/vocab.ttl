@@ -371,8 +371,10 @@ iiplat:motivation a owl:ObjectProperty ;
 ## output supports the claim (iiplat:supportWith): a provide-value action for
 ## claimont:isSupportedBy that comprises (iiplat:comprisesAction) the actions
 ## of producing the resources the claim cites — photographs, receipts — each
-## an iiplat:ProvideResource, the third action kind, whose output is a
-## resource of a class rather than a statement about a subject.
+## an iiplat:ProvideResource: an action, but not an information action, since
+## it neither supplies nor reviews information — it creates or imports an
+## artefact, a resource of a class — which is why its question has no
+## measurand. It is declared here because the supporting action comprises it.
 ## ---------------------------------------------------------------------------
 
 iiplat:ProvideValue a owl:Class ;
